@@ -8,6 +8,8 @@ import { engine as gartic } from './games/gartic/engine.js';
 import { engine as werewolf } from './games/werewolf/engine.js';
 import { engine as secretHitler } from './games/secret-hitler/engine.js';
 import { engine as tetris } from './games/tetris/engine.js';
+import { engine as hanabi } from './games/hanabi/engine.js';
+import { engine as sevenWonders } from './games/seven-wonders/engine.js';
 
 export const engines: Record<GameId, AnyGameEngine> = {
   codenames,
@@ -19,6 +21,8 @@ export const engines: Record<GameId, AnyGameEngine> = {
   werewolf,
   'secret-hitler': secretHitler,
   tetris,
+  hanabi,
+  'seven-wonders': sevenWonders,
 };
 
 export const gameIds = Object.keys(engines) as GameId[];

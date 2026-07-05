@@ -20,7 +20,9 @@ export type GameId =
   | 'gartic'
   | 'werewolf'
   | 'secret-hitler'
-  | 'tetris';
+  | 'tetris'
+  | 'hanabi'
+  | 'seven-wonders';
 
 export interface GamePlayer {
   id: PlayerId;

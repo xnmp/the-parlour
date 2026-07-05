@@ -26,7 +26,7 @@ poster meets cozy speakeasy, NOT a SaaS landing page.
 - **Motion**: small and springy — cards lift 2px on hover, dice button spins,
   view transitions fade 120ms. Respect `prefers-reduced-motion`.
 - **Microcopy** (this matters — no "Welcome to GameHub!"):
-  - Landing title: "The Parlour", subtitle "nine tables, open all night."
+  - Landing title: "The Parlour", subtitle "eleven tables, open all night."
   - Name field label: "What do we call you?" — Enter button: "Step inside"
   - Dice button rerolls a generated name (see below).
   - Lobby list header: "Tonight's tables". Empty state: "The parlour is
@@ -73,7 +73,7 @@ poster meets cozy speakeasy, NOT a SaaS landing page.
 
 1. **Landing** (`no name chosen`): title art, name input + dice, "Step
    inside". Name persisted (`parlour.name`).
-2. **Lobby browser** (`named, not in lobby`): grid of 9 game cards (icon,
+2. **Lobby browser** (`named, not in lobby`): grid of 11 game cards (icon,
    name, tagline, player range, count of open public tables) — clicking one
    opens a "Set a table" panel (public/private toggle → create). Below:
    "Tonight's tables" list (public lobbies: game icon, host, seats `3/6`,
