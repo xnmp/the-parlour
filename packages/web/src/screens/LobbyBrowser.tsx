@@ -48,6 +48,7 @@ export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
               <button
                 type="button"
                 className="gcard__face"
+                data-testid={`game-card-${id}`}
                 aria-expanded={isSel}
                 onClick={() => setSelected(isSel ? null : id)}
               >
@@ -160,11 +161,13 @@ export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="XYZW"
-              maxLength={8}
+              // Codes are WORD-WORD-NN (up to 7 + 1 + 8 + 1 + 2 = 19 chars) —
+              // 8 truncated every real code before it could be submitted.
+              maxLength={24}
               autoComplete="off"
               spellCheck={false}
             />
-            <Button variant="quiet" type="submit" disabled={!code.trim()}>
+            <Button variant="quiet" type="submit" data-testid="join-by-code" disabled={!code.trim()}>
               Join
             </Button>
           </div>

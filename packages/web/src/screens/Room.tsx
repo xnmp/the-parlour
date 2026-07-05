@@ -42,7 +42,7 @@ function MemberList({ members, youId }: { members: LobbyMember[]; youId: string 
   );
   return (
     <div className="members">
-      <div className="members__group">
+      <div className="members__group" data-testid="members-seated">
         <div className="members__label">At the table</div>
         {seated.length > 0 ? (
           seated.map(chip)
@@ -51,7 +51,7 @@ function MemberList({ members, youId }: { members: LobbyMember[]; youId: string 
         )}
       </div>
       {bench.length > 0 && (
-        <div className="members__group">
+        <div className="members__group" data-testid="members-bench">
           <div className="members__label">On the bench</div>
           {bench.map(chip)}
         </div>
@@ -132,7 +132,9 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
               title="Copy door code"
             >
               <span className="codechip__label">Door code</span>
-              <span className="codechip__code mono">{lobby.code}</span>
+              <span className="codechip__code mono" data-testid="door-code">
+                {lobby.code}
+              </span>
               <span className="codechip__hint">{pocketed ? 'code pocketed' : 'copy'}</span>
             </button>
           </div>
