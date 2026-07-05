@@ -1,68 +1,91 @@
 # Drawasaurus — engine spec (`packages/games/src/games/drawasaurus/`)
 
-2–10 players. Skribbl-style draw & guess. `interceptsChat: true`,
-`tickIntervalMs: 500`.
+2–10 players. Draw & guess, replicating the real drawasaurus.org mechanics
+(live-researched 2026-07-05; values below observed from actual games).
+`interceptsChat: true`, `tickIntervalMs: 500`.
 
-## Flow
+## Flow (observed values)
 
-- 3 rounds; each round, every player draws once (drawer order = seat order).
-- Turn: drawer gets 3 word choices (rng from `words.ts`, ~300 drawable nouns,
-  mixed difficulty) — 15s to pick (deadline; timeout = auto-pick first).
-  Then 80s drawing phase. Others guess via chat.
-- Correct guess (case-insensitive, trimmed): guesser scores
-  `100 + round(100 * timeLeft/80)`, drawer scores `+40` per correct guesser
-  (both applied immediately); guesser marked done. All-guessed → phase ends
-  early. Timeout → phase ends, reveal word.
-- Between turns: 5s "reveal" interstitial (deadline), showing the word +
-  scores gained, then next drawer.
-- After final turn: ended; winners = highest total score (ties share).
+- **3 rounds**; each round every player draws once, cycling in seat order.
+- Turn: drawer is offered **3 words** (rng from words.ts, ~300 drawable
+  nouns; no difficulty labels) with a **10s** pick deadline. Timeout →
+  the turn is **skipped** (no scoring, narration "{name} was skipped for
+  not choosing a word in time.") and play moves to the next drawer.
+- Drawing phase: **90 seconds**. Others guess via chat.
+- Between turns: **3s** reveal interstitial showing the word + score
+  deltas, then next drawer (phase 'reveal').
 
-## State
+## Scoring (fitted to live-observed data)
 
-phase `'choosing' | 'drawing' | 'reveal' | 'ended'`, deadline (ms), round,
-turnIndex, drawer, wordChoices (drawer-only secret), word (secret while
-drawing), strokes: `Stroke[]` (see web DrawingCanvas spec: color/size/points;
-'undo'/'clear' sentinels applied by engine: undo pops last real stroke, clear
-empties — keep stored strokes already-resolved, do NOT store sentinels),
-guessedBy set, scores, turn score deltas for reveal.
+- Guesser on correct guess: `10 + round(40 * timeLeft / 90)` — instant
+  guess ≈ +50, buzzer-beater = +10. Ties between slow guessers are normal.
+- Drawer, when the phase ends: let `ratio = correctGuessers /
+  eligibleGuessers` (eligible = other players present at turn start).
+  - ratio = 0 → **−5** (yes, negative; observed).
+  - else → `round(47 * ratio) - 5` (fits observed 5/6 → +34; 100% → +42).
+  - Skipped turn (no word chosen) → no drawer score line at all.
+- Scores can go negative. Winners = highest total (ties share).
 
-## Actions
+## Hints
 
-- `{ type: 'chooseWord', index: 0|1|2 }` — drawer, phase 'choosing'.
-- `{ type: 'stroke', stroke }` — drawer, phase 'drawing'. Validate: ≤ 2000
-  points, ints within 960×540, size ∈ {4,10,22}, color from the 10-color
-  palette (or sentinel). Event `{ type: 'stroke', stroke }` broadcast (client
-  appends live; view still carries full strokes for late joiners).
-- `{ type: 'chat', text }` — routed chat. If from drawer while drawing: if
-  text contains the word (substring, case-insens.) suppress with event chat
-  to drawer only "no spoilers from the artist"; else broadcast as chat.
-  From a guesser who hasn't guessed: exact match → correct (events: success
-  chat to all "{name} got it!", the word itself only to them via
-  `{type:'chat', to:[them], text:'You got it: {word}', kind:'success'}`);
-  wrong-but-close (Levenshtein 1–2) → normal chat broadcast PLUS a
-  to-them-only nudge "so close…"; otherwise broadcast as normal chat.
-  Players who already guessed: chat goes only to drawer + other correct
-  guessers (no hints to the floor).
-- Guessing is disabled in other phases (plain chat then).
+- Word length shown as underscores immediately (spaces preserved for
+  multi-word entries like POST OFFICE — space shown as a gap, not a blank).
+- One letter revealed at a **random unrevealed position** when 45s remain;
+  a second letter at 18s remaining ONLY for words of 8+ letters. (Live
+  observation confirmed ≥1 random-position reveal mid-round; schedule is
+  our best fit.)
 
-## Tick
+## Chat (engine-routed)
 
-Advance on deadline passes: choosing→auto-pick→drawing; drawing→reveal
-(word revealed event); reveal→next turn choosing (or ended). Also compute
-hint mask: at 40s and 20s remaining reveal one random letter each (view
-field `hint: '_ _ a _'`-style array); word length always visible.
+- Drawer while drawing: any message containing the word (case-insens.
+  substring) is suppressed with a to-drawer-only system line ("no spoilers
+  from the artist"); other drawer chat broadcasts normally.
+- Guesser (hasn't guessed yet): exact match (case-insensitive, trimmed) →
+  correct. The guessed word is NEVER broadcast: everyone gets a system/
+  success line "{name} guessed the word! (+N)"; the guesser alone gets a
+  private success line "You got it: {word} (+N)". No close-guess feedback
+  (the real site has none).
+- Player who already guessed (and everyone during non-drawing phases):
+  chat broadcasts to all — one shared stream, as on the real site — EXCEPT
+  a message containing the current word from a correct guesser while the
+  round is live, which is suppressed with a private "shh — some are still
+  guessing" (minimal anti-leak deviation, documented here).
+- All-guessed → phase ends early.
 
-## View
+## Drawing
 
-- All: phase, round/turn info, drawer, deadline, strokes, scores, guessedBy
-  (names), hint mask, word ONLY during reveal/ended (or if you're drawer),
-  wordChoices ONLY to the drawer while choosing (others see "{drawer} is
-  choosing a word…"), `youGuessedIt` flag.
+- `{ type: 'stroke', stroke }` — drawer, phase 'drawing'. Stroke shape per
+  the shared DrawingCanvas spec: `{ color, size, points }` plus sentinel
+  kinds 'undo' | 'clear' | 'fill' (fill = `{ color, points: [[x,y]] }`).
+  Engine resolves undo (pop last real op) and clear (empty) before
+  storing; fill ops are stored in sequence like strokes. Validate: ≤2000
+  points, ints in 960×540, size ∈ {4,10,22}, color from the 12-swatch
+  palette (10 colors + black/white; eraser is client-side = paper color).
+  Event `{ type: 'stroke', stroke }` broadcast for live drawing; the view
+  keeps the full resolved op list for late joiners.
+
+## State / View / Events
+
+State: phase `'choosing'|'drawing'|'reveal'|'ended'`, deadline, round,
+turn order + index, drawer, wordChoices (secret to drawer), word (secret
+while drawing), ops, guessedBy + their awarded points, scores, revealed
+hint indices, turn deltas.
+
+View: phase, round, drawer, deadline, ops, scores (sorted), guessedBy
+names, hint mask (revealed letters in place, underscores otherwise, spaces
+as spaces), youGuessedIt, your points this turn; word visible only to
+drawer or during reveal/ended; wordChoices only to drawer while choosing.
+
+Events: strokes (above); chat/system lines per the chat rules; `{ type:
+'guessed', player, points }` for UI flourish; phase-change events.
 
 ## Tests
 
-Scripted 2-player game to completion; scoring math (fast guess > slow);
-drawer word-leak suppression; close-guess nudge privacy; guessed-player chat
-privacy; undo/clear application; timeout auto-advance via tick with fake now;
-stroke validation; view: word hidden from guessers while drawing, choices
-hidden from non-drawer; all-guessed early phase end.
+Scripted 2-player game to completion; scoring: instant ≈50, floor 10, the
+formula's monotonic decay, drawer −5 on zero and +34 on 5-of-6 (construct
+a 7-player table), skipped turn = no drawer delta; word-leak suppression
+(drawer + post-guess leak); one shared chat stream otherwise; hidden
+correct guesses (word never in broadcast text); hint schedule incl. 8+
+letter second reveal and multi-word spacing; undo/clear/fill op handling;
+choose-timeout skips turn via tick + fake now; all-guessed early end;
+view redaction (choices/word); 10s choose + 90s draw deadlines.

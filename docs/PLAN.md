@@ -21,8 +21,11 @@ multiplayer (multiple browser contexts).
 3. Drawasaurus spec update from research → drawasaurus engine agent.
 4. Integration checkpoint: typecheck + all unit tests, fix seams inline.
 5. Wave 2 (parallel agents): 9 game UIs against engine View/Action types.
-6. Wave 3: e2e per game + fix cycle (agents), then polish/delight pass.
-7. README, final commit.
+6. Wave 3: e2e per game + fix cycle (agents).
+7. Wave 4: AAA polish (user directive) — every screen/game held to
+   docs/DESIGN-BAR.md via screenshot-driven iteration; parallel polish
+   agents per game; final review of actual pixels before done.
+8. README, final commit.
 
 ## Key decisions
 
