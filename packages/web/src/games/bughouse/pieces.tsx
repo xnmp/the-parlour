@@ -15,7 +15,7 @@ export const pieceName = (piece: PieceType): string => PIECE_NAMES[piece];
 interface PieceGlyphProps {
   piece: PieceType;
   color: PieceColor;
-  size?: number;
+  size?: number | string;
   className?: string;
 }
 

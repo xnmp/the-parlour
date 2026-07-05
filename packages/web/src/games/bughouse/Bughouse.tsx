@@ -237,7 +237,7 @@ function BoardPanel({
                     key={`${board.history.length}-${square}`}
                     className={`bh__piece ${isPop ? 'bh__piece--pop' : ''}`}
                   >
-                    <PieceGlyph piece={occupant.type} color={occupant.color} size="82%" />
+                    <PieceGlyph piece={occupant.type} color={occupant.color} size="100%" />
                   </span>
                 )}
                 {isLegal && <span className={`bh__dot ${occupant ? 'bh__dot--capture' : ''}`} aria-hidden="true" />}
@@ -294,7 +294,10 @@ function BoardPanel({
   );
 }
 
-export default function Bughouse({ view, send, players, onEvent }: GameUIProps<View, Action>) {
+export default function Bughouse(props: GameUIProps) {
+  const { players, onEvent } = props;
+  const view = props.view as View;
+  const send = (action: Action): void => props.send(action);
   const [selection, setSelection] = useState<Selection>(null);
   const [promoPending, setPromoPending] = useState<PromoPending | null>(null);
   const [resignArmed, setResignArmed] = useState(false);
