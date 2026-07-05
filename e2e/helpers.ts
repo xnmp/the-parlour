@@ -84,3 +84,29 @@ export async function expectGameOver(page: Page, summary?: RegExp | string): Pro
     await expect(page.getByTestId('match-summary')).toContainText(summary);
   }
 }
+
+/**
+ * Drags a pointer across a canvas-bearing element to produce one stroke —
+ * shared by any drawing game's e2e (gartic, drawasaurus, ...). `from`/`to`
+ * are fractions (0..1) of the element's rendered box, so the drag lands
+ * inside the canvas regardless of its actual on-screen size.
+ */
+export async function dragStroke(
+  page: Page,
+  canvas: Locator,
+  from: { xFrac: number; yFrac: number },
+  to: { xFrac: number; yFrac: number },
+): Promise<void> {
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('dragStroke: canvas has no bounding box (not visible?)');
+  const point = (f: { xFrac: number; yFrac: number }): { x: number; y: number } => ({
+    x: box.x + f.xFrac * box.width,
+    y: box.y + f.yFrac * box.height,
+  });
+  const start = point(from);
+  const end = point(to);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 8 });
+  await page.mouse.up();
+}
