@@ -4,9 +4,19 @@ import type { HandCard, HandView, State, View, ViewCard } from './types.js';
 
 const LOG_VIEW_LIMIT = 30;
 
-function redactCard(hc: HandCard, revealIdentity: boolean): ViewCard {
-  return revealIdentity
-    ? { color: hc.card.color, rank: hc.card.rank, knowledge: hc.knowledge }
+/**
+ * `revealIdentity` is true for every hand but the viewer's own (or always,
+ * for a spectator). For the viewer's own hand, `revealOwnAtEnd` additionally
+ * unlocks the real identity once the game has ended — official Hanabi
+ * behavior: you finally look at your own cards when the show is over — via
+ * the separate `revealed` field, never by touching `color`/`rank` directly.
+ */
+function redactCard(hc: HandCard, revealIdentity: boolean, revealOwnAtEnd: boolean): ViewCard {
+  if (revealIdentity) {
+    return { color: hc.card.color, rank: hc.card.rank, knowledge: hc.knowledge };
+  }
+  return revealOwnAtEnd
+    ? { knowledge: hc.knowledge, revealed: { color: hc.card.color, rank: hc.card.rank } }
     : { knowledge: hc.knowledge };
 }
 
@@ -22,7 +32,7 @@ export function buildView(state: State, viewer: PlayerId | null): View {
     return {
       playerId: player.id,
       playerName: player.name,
-      cards: hand.map((hc) => redactCard(hc, revealIdentity)),
+      cards: hand.map((hc) => redactCard(hc, revealIdentity, state.ended)),
     };
   });
 

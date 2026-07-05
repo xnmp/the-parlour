@@ -18,9 +18,9 @@ describe('toStrokeInputs', () => {
     expect(toStrokeInputs([CLEAR])).toEqual(['clear']);
   });
 
-  it('passes a fill op through as a single-point stroke (kind is dropped)', () => {
+  it('preserves the fill kind so it round-trips as a flood fill, not a dot', () => {
     const fill = { kind: 'fill' as const, color: '#abc', size: 0, points: [[10, 20]] as [number, number][] };
-    expect(toStrokeInputs([fill])).toEqual([{ color: '#abc', size: 0, points: [{ x: 10, y: 20 }] }]);
+    expect(toStrokeInputs([fill])).toEqual([{ kind: 'fill', color: '#abc', size: 0, points: [{ x: 10, y: 20 }] }]);
   });
 
   it('preserves stream order across a mix of strokes and sentinels', () => {
@@ -47,8 +47,19 @@ describe('toWebStrokes', () => {
     expect(toWebStrokes([])).toEqual([]);
   });
 
+  it('preserves the fill kind so StrokePlayer replays it as a flood fill', () => {
+    const out = toWebStrokes([{ kind: 'fill', color: '#0a0', size: 0, points: [{ x: 9, y: 9 }] }]);
+    expect(out).toEqual([{ kind: 'fill', color: '#0a0', size: 0, points: [[9, 9]] }]);
+  });
+
   it('round-trips through toStrokeInputs back to the same {x,y} shape', () => {
     const engineStrokes = [{ color: '#0a0', size: 6, points: [{ x: 9, y: 9 }] }];
+    const web = toWebStrokes(engineStrokes);
+    expect(toStrokeInputs(web)).toEqual(engineStrokes);
+  });
+
+  it('round-trips a fill op through toStrokeInputs, kind intact', () => {
+    const engineStrokes = [{ kind: 'fill' as const, color: '#0a0', size: 0, points: [{ x: 9, y: 9 }] }];
     const web = toWebStrokes(engineStrokes);
     expect(toStrokeInputs(web)).toEqual(engineStrokes);
   });

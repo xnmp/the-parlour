@@ -10,7 +10,9 @@
  * the guess.
  */
 
-const COLORS = ['#d9a441', '#e2634f', '#3e8f83', '#f2e8d5', '#b5788f'];
+// Same candy set as lib/confetti.ts (brass/coral/teal/cobalt/grape/lemon) so
+// the two confetti bursts read as one visual language.
+const COLORS = ['#ffb938', '#ff5d73', '#3ecfa2', '#5b8cff', '#b07ef2', '#ffe066'];
 const PARTICLE_COUNT = 46;
 const DURATION_MS = 900;
 

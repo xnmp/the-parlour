@@ -107,7 +107,7 @@
   display: block;
   max-width: 100%;
   height: auto;
-  background: #1b1710;
+  background: #1e152c; /* recessed plum well — matches render.ts drawWell() */
 }
 
 /* Screen shake on tetris / KO (2px, ~80ms). */
@@ -137,7 +137,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(242, 232, 213, 0.5), rgba(242, 232, 213, 0.15));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 50%, transparent),
+    color-mix(in srgb, var(--paper) 15%, transparent)
+  );
   mix-blend-mode: screen;
   animation: tetris-flash 120ms var(--ease) 1;
 }
@@ -156,7 +160,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(22, 19, 15, 0.5);
+  background: color-mix(in srgb, var(--ink) 50%, transparent);
   pointer-events: none;
 }
 .tetris__out-stamp {
@@ -204,18 +208,18 @@
 .tetris-meter__seg {
   flex: 1;
   border-radius: 2px;
-  background: rgba(242, 232, 213, 0.05);
+  background: color-mix(in srgb, var(--paper) 5%, transparent);
 }
 .tetris-meter__seg--fill {
   background: var(--coral);
-  box-shadow: 0 0 5px rgba(226, 99, 79, 0.7);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--coral) 70%, transparent);
 }
 .tetris-meter--on .tetris-meter__seg--fill {
   animation: tetris-throb 620ms ease-in-out infinite;
 }
 .tetris-meter--heavy {
   border-color: color-mix(in srgb, var(--coral) 60%, transparent);
-  box-shadow: 0 0 10px rgba(226, 99, 79, 0.45);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--coral) 45%, transparent);
 }
 .tetris-meter--heavy .tetris-meter__seg--fill {
   animation-duration: 380ms;
@@ -370,7 +374,7 @@
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--coral);
-  background: rgba(22, 19, 15, 0.7);
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
   border-radius: var(--r-pill);
   padding: 0 5px;
 }
@@ -385,25 +389,25 @@
   border-radius: 6px;
   padding: 1px 8px;
   transform: rotate(-9deg);
-  background: rgba(22, 19, 15, 0.55);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
   animation: tetris-stamp 260ms var(--ease) 1;
 }
 .tetris-mini--hit {
   box-shadow:
     0 0 0 2px var(--coral),
-    0 0 14px rgba(226, 99, 79, 0.6);
+    0 0 14px color-mix(in srgb, var(--coral) 60%, transparent);
   animation: tetris-hit 320ms var(--ease) 1;
 }
 @keyframes tetris-hit {
   0% {
     box-shadow:
       0 0 0 3px var(--coral),
-      0 0 20px rgba(226, 99, 79, 0.9);
+      0 0 20px color-mix(in srgb, var(--coral) 90%, transparent);
   }
   100% {
     box-shadow:
       0 0 0 1px var(--hair),
-      0 0 0 rgba(226, 99, 79, 0);
+      0 0 0 transparent;
   }
 }
 @keyframes tetris-stamp {
@@ -513,10 +517,10 @@
   height: 8px;
   border-radius: var(--r-pill);
   background: var(--teal);
-  box-shadow: 0 0 6px rgba(62, 143, 131, 0.7);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--teal) 70%, transparent);
 }
 .tetris-rank--you {
-  background: rgba(217, 164, 65, 0.1);
+  background: color-mix(in srgb, var(--brass) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass) 35%, transparent);
 }
 .tetris-rank--out {
@@ -615,7 +619,7 @@
   /* Letterpress inset. */
   text-shadow:
     0 1px 0 rgba(0, 0, 0, 0.4),
-    0 -1px 0 rgba(242, 232, 213, 0.06);
+    0 -1px 0 color-mix(in srgb, var(--paper) 6%, transparent);
 }
 .tetris-result__sub {
   margin: 0;

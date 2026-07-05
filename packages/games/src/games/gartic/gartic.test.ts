@@ -296,6 +296,106 @@ describe('gartic engine', () => {
     expect(drawing.strokes).toEqual([{ color: 'black', size: 22, points: [{ x: 3, y: 3 }] }]);
   });
 
+  it('accepts a fill op and stores it in sequence alongside ordinary strokes', () => {
+    const ps = players(2);
+    let state = engine.init(ps, ctx(0));
+    state = submitAll(state, 0); // write -> draw
+    expect(state.phase).toBe('draw');
+
+    // p0 (seat 0) draws album 1 during round 1 (assignedAlbum(1, 0, 2) = 1).
+    const result = apply(
+      state,
+      'p0',
+      {
+        type: 'submitDrawing',
+        strokes: [
+          { color: 'red', size: 4, points: [{ x: 0, y: 0 }] },
+          { kind: 'fill', color: 'blue', size: 0, points: [{ x: 5, y: 5 }] },
+          { color: 'green', size: 10, points: [{ x: 1, y: 1 }] },
+        ],
+      },
+      0,
+    );
+    const drawing = result.albums[1]![1] as DrawingItem;
+    expect(drawing.strokes).toEqual([
+      { color: 'red', size: 4, points: [{ x: 0, y: 0 }] },
+      { kind: 'fill', color: 'blue', size: 0, points: [{ x: 5, y: 5 }] },
+      { color: 'green', size: 10, points: [{ x: 1, y: 1 }] },
+    ]);
+  });
+
+  it('undo pops a fill op just like an ordinary stroke', () => {
+    const ps = players(2);
+    let state = engine.init(ps, ctx(0));
+    state = submitAll(state, 0); // write -> draw
+
+    const result = apply(
+      state,
+      'p0',
+      {
+        type: 'submitDrawing',
+        strokes: [
+          { color: 'red', size: 4, points: [{ x: 0, y: 0 }] },
+          { kind: 'fill', color: 'blue', size: 0, points: [{ x: 5, y: 5 }] },
+          'undo',
+        ],
+      },
+      0,
+    );
+    const drawing = result.albums[1]![1] as DrawingItem;
+    expect(drawing.strokes).toEqual([{ color: 'red', size: 4, points: [{ x: 0, y: 0 }] }]);
+  });
+
+  it('rejects a fill op with zero or multiple points', () => {
+    const ps = players(2);
+    let state = engine.init(ps, ctx(0));
+    state = submitAll(state, 0); // write -> draw
+
+    expect(() =>
+      apply(state, 'p0', { type: 'submitDrawing', strokes: [{ kind: 'fill', color: 'blue', size: 0, points: [] }] }, 0),
+    ).toThrow(IllegalActionError);
+
+    expect(() =>
+      apply(
+        state,
+        'p0',
+        {
+          type: 'submitDrawing',
+          strokes: [
+            {
+              kind: 'fill',
+              color: 'blue',
+              size: 0,
+              points: [
+                { x: 1, y: 1 },
+                { x: 2, y: 2 },
+              ],
+            },
+          ],
+        },
+        0,
+      ),
+    ).toThrow(IllegalActionError);
+  });
+
+  it('rejects an unknown stroke kind', () => {
+    const ps = players(2);
+    let state = engine.init(ps, ctx(0));
+    state = submitAll(state, 0); // write -> draw
+
+    expect(() =>
+      apply(
+        state,
+        'p0',
+        {
+          type: 'submitDrawing',
+          strokes: [{ kind: 'bucket', color: 'blue', size: 0, points: [{ x: 1, y: 1 }] } as never],
+        },
+        0,
+      ),
+    ).toThrow(IllegalActionError);
+  });
+
   it('rejects empty text and text over 100 chars', () => {
     const ps = players(2);
     const state = engine.init(ps, ctx(0));

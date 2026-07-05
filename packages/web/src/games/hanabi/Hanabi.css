@@ -6,16 +6,16 @@
    specific to this game's five suits. MUST stay in sync with COLOR_HEX /
    COLOR_INK in ./logic.ts — canvas fireworks need the same raw hex. */
 .hanabi {
-  --hb-red: #b5433a;
-  --hb-red-ink: #f9ece9;
-  --hb-yellow: #d9a441;
-  --hb-yellow-ink: #221803;
-  --hb-green: #4f9d5c;
-  --hb-green-ink: #0f2013;
-  --hb-blue: #4f7fbf;
-  --hb-blue-ink: #eef3fb;
-  --hb-white: #efe6d2;
-  --hb-white-ink: #221c11;
+  --hb-red: #ff5d73; /* --coral */
+  --hb-red-ink: #1a1226;
+  --hb-yellow: #ffb938; /* --brass */
+  --hb-yellow-ink: #1a1226;
+  --hb-green: #3ecfa2; /* --teal */
+  --hb-green-ink: #1a1226;
+  --hb-blue: #5b8cff; /* --cobalt */
+  --hb-blue-ink: #1a1226;
+  --hb-white: #f7eedd; /* --paper */
+  --hb-white-ink: #1a1226;
 
   display: flex;
   flex-direction: column;
@@ -444,6 +444,56 @@
   opacity: 0.85;
 }
 
+/* Curtain call: the viewer's own cards flip face-up, staggered card-by-card
+   (--hb-reveal-delay, set inline per card — see CardOwnReveal in Card.tsx).
+   Mirrors codenames' Card.css flip pattern. Collapses to an instant swap
+   under prefers-reduced-motion via the global rule in theme.css. */
+.hb-card--endflip {
+  background: transparent;
+  box-shadow: none;
+  perspective: 900px;
+}
+
+.hb-card__flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: hb-endflip 480ms var(--ease) both;
+  animation-delay: var(--hb-reveal-delay, 0ms);
+}
+
+@keyframes hb-endflip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+.hb-card__flip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  box-shadow: var(--shadow-1);
+}
+
+.hb-card__flip-face--back {
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border: 1px solid var(--hair-strong);
+}
+
+.hb-card__flip-face--front {
+  transform: rotateY(180deg);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
 /* ── The felt table: stacks, deck, discard, tokens ──────────────────── */
 
 .hb-table {
@@ -456,7 +506,7 @@
   background: var(--felt);
   background-image: radial-gradient(
     circle at 50% 30%,
-    color-mix(in srgb, var(--felt) 55%, #3f6f5c) 0%,
+    color-mix(in srgb, var(--felt) 95%, white) 0%,
     var(--felt) 62%
   );
   border: 1px solid var(--ink-3);
@@ -726,7 +776,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #e6b552, var(--brass) 55%, var(--brass-deep));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brass) 55%, white), var(--brass) 55%, var(--brass-deep));
   box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.4);
   transition:
     opacity 300ms ease,

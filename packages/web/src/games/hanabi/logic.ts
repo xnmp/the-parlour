@@ -50,22 +50,31 @@ export const COLOR_NAME: Record<Color, string> = {
   white: 'White',
 };
 
-/** Concrete hex per color — canvas fireworks need a real color, not a CSS var. */
+/**
+ * Concrete hex per color — canvas fireworks need a real color, not a CSS var.
+ * Mapped onto the night-carnival candy set: red→coral, yellow→brass,
+ * green→teal, blue→cobalt, white→paper. MUST stay equal to the matching
+ * --token value in theme.css (and to the --hb-* mirrors in Hanabi.css).
+ */
 export const COLOR_HEX: Record<Color, string> = {
-  red: '#b5433a',
-  yellow: '#d9a441',
-  green: '#4f9d5c',
-  blue: '#4f7fbf',
-  white: '#efe6d2',
+  red: '#ff5d73', // --coral
+  yellow: '#ffb938', // --brass
+  green: '#3ecfa2', // --teal
+  blue: '#5b8cff', // --cobalt
+  white: '#f7eedd', // --paper
 };
 
-/** Text color that reads clearly against each stack/card fill above. */
+/**
+ * Text color that reads clearly against each stack/card fill above. Every
+ * candy hue above is light/bright, so dark ink text clears 4.5:1 against
+ * all five (verified: 5.7:1–15.7:1).
+ */
 export const COLOR_INK: Record<Color, string> = {
-  red: '#f9ece9',
-  yellow: '#221803',
-  green: '#0f2013',
-  blue: '#eef3fb',
-  white: '#221c11',
+  red: '#1a1226',
+  yellow: '#1a1226',
+  green: '#1a1226',
+  blue: '#1a1226',
+  white: '#1a1226',
 };
 
 export function isOtherCard(card: ViewCard): card is OtherViewCard {

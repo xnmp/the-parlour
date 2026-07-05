@@ -605,6 +605,63 @@ describe('hanabi: view redaction', () => {
     }
   });
 
+  it("never leaks 'revealed' on the viewer's own cards before the game has ended", () => {
+    const state = fixture({
+      playerIds: ['p0', 'p1'],
+      hands: { p0: [hc('red', 3), hc('blue', 5)], p1: [hc('green', 2)] },
+    });
+    expect(state.ended).toBe(false);
+
+    const view = engine.view(state, 'p0');
+    const ownHand = view.hands.find((h) => h.playerId === 'p0')!;
+    for (const card of ownHand.cards) {
+      expect('revealed' in card).toBe(false);
+      expect('color' in card).toBe(false);
+      expect('rank' in card).toBe(false);
+    }
+
+    // JSON round-trip: no stray revealed/color/rank leak for the viewer's own hand.
+    const serialized = JSON.parse(JSON.stringify(view)) as typeof view;
+    const serializedOwn = serialized.hands.find((h) => h.playerId === 'p0')!;
+    for (const card of serializedOwn.cards) {
+      expect('revealed' in card).toBe(false);
+    }
+  });
+
+  it("reveals the viewer's own card identities via 'revealed' once the game has ended (curtain call), leaving `knowledge` untouched", () => {
+    // p1 burns the 3rd fuse (a misplay); p0's hand is never touched, so both
+    // of its cards survive intact into the ended view.
+    const state = fixture({
+      playerIds: ['p0', 'p1'],
+      hands: { p0: [hc('red', 3), hc('blue', 5)], p1: [hc('green', 3)] },
+      fuseTokens: 1,
+      currentPlayerIndex: 1,
+    });
+    const ended = engine.applyAction(state, 'p1', { type: 'play', index: 0 }, ctx).state;
+    expect(ended.ended).toBe(true);
+    // Still mid-curtain-call (not yet 'finished') — the reveal must already be live.
+    expect(ended.finished).toBe(false);
+
+    const view = engine.view(ended, 'p0');
+    const ownHand = view.hands.find((h) => h.playerId === 'p0')!;
+    expect(ownHand.cards).toEqual([
+      { knowledge: freshKnowledge(), revealed: { color: 'red', rank: 3 } },
+      { knowledge: freshKnowledge(), revealed: { color: 'blue', rank: 5 } },
+    ]);
+
+    // Other players' hands and spectators are unaffected: still plain face-up cards, no `revealed` field.
+    const otherHand = view.hands.find((h) => h.playerId === 'p1')!;
+    for (const card of otherHand.cards) {
+      expect('revealed' in card).toBe(false);
+      expect('color' in card).toBe(true);
+    }
+    const spectatorOwn = engine.view(ended, null).hands.find((h) => h.playerId === 'p0')!;
+    for (const card of spectatorOwn.cards) {
+      expect('revealed' in card).toBe(false);
+      expect('color' in card).toBe(true);
+    }
+  });
+
   it('exposes canDiscard and legalClueTargets only for the current player, and never for a spectator', () => {
     const state = engine.init(makePlayers(3), makeCtx(21));
     const current = currentPlayerId(state);

@@ -388,7 +388,7 @@
   padding: 1px 8px;
   border-radius: var(--r-pill);
   background: var(--teal);
-  color: #eafff9;
+  color: var(--ink); /* --teal is bright now; dark ink clears 4.5:1, light text no longer does */
   font-size: 0.78rem;
   font-weight: 700;
   animation: dz-flash-up 1100ms var(--ease) both;

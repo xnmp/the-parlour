@@ -3,8 +3,8 @@ import type { View } from '@parlour/games/hanabi/engine.js';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Coaster } from '../../components/Coaster';
-import { CardFace } from './Card';
-import { COLOR_LABEL, isOtherCard, knowledgeSummary } from './logic';
+import { CardFace, CardOwnReveal } from './Card';
+import { isOtherCard } from './logic';
 
 /**
  * How long the curtain call lingers before this client acknowledges the end
@@ -84,28 +84,23 @@ export function EndScreen({ view, onFinish }: EndScreenProps) {
                 {hand.cards.map((card, i) =>
                   isOtherCard(card) ? (
                     <CardFace key={i} playerId={hand.playerId} index={i} card={card} rippleKey={0} />
+                  ) : card.revealed ? (
+                    <CardOwnReveal key={i} index={i} knowledge={card.knowledge} revealed={card.revealed} />
                   ) : (
-                    <div
-                      key={i}
-                      className="hb-card hb-card--back hb-card--end-own"
-                      title={`Even now, the parlour won't say — here's what you knew: ${knowledgeSummary(card.knowledge)}`}
-                    >
+                    // Defensive fallback only — the engine always sets `revealed` once
+                    // `view.ended` is true, which is the only time EndScreen renders.
+                    <div key={i} className="hb-card hb-card--back hb-card--end-own">
                       <span className="hb-card__back-motif" aria-hidden="true" />
                       <span className="hb-card__rank oldstyle" aria-hidden="true">
                         {card.knowledge.rank ?? '?'}
                       </span>
-                      {card.knowledge.color && (
-                        <span className="hb-card__tag" aria-hidden="true">
-                          {COLOR_LABEL[card.knowledge.color]}
-                        </span>
-                      )}
                     </div>
                   ),
                 )}
               </div>
               {isOwn && (
                 <p className="hb-end__own-note">
-                  Your own hand stays a mystery even now — here's only what you knew going in.
+                  Now that the show's over, you finally see your own hand — here's what you really had.
                 </p>
               )}
             </div>

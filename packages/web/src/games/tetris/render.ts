@@ -72,9 +72,9 @@ export function drawWell(ctx: CanvasRenderingContext2D, cell: number): void {
   const w = COLS * cell;
   const h = VISIBLE_ROWS * cell;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#1b1710';
+  ctx.fillStyle = '#1e152c'; // recessed plum well, a touch lighter than --ink
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(242, 232, 213, 0.045)';
+  ctx.strokeStyle = 'rgba(247, 238, 221, 0.045)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let c = 1; c < COLS; c++) {

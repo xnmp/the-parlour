@@ -90,6 +90,12 @@ export interface State {
 /** The viewer's own card: identity hidden, only the accumulated knowledge marks. */
 export interface OwnViewCard {
   knowledge: Knowledge;
+  /**
+   * The card's real identity, present only once the game has ended (official
+   * Hanabi behavior: you look at your own hand once the show is over). Never
+   * present while the game is still active — see `buildView` in view.ts.
+   */
+  revealed?: { color: Color; rank: Rank };
 }
 
 /** Any other player's card (or any card, for a spectator): fully face-up plus its knowledge marks. */

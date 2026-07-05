@@ -58,8 +58,15 @@ export interface Point {
   readonly y: number;
 }
 
-/** One resolved (already-committed) pen stroke. */
+/**
+ * One resolved (already-committed) drawing op: either an ordinary pen
+ * stroke (`kind` absent) or a flood fill (`kind: 'fill'`, exactly one seed
+ * point) — mirrors the shared web canvas op model (`lib/strokes.ts`'s
+ * `Stroke`), minus the 'undo'/'clear' sentinels, which never reach storage.
+ */
 export interface DrawStroke {
+  /** Absent means an ordinary paint stroke. */
+  readonly kind?: 'fill';
   readonly color: string;
   readonly size: number;
   readonly points: readonly Point[];
@@ -67,10 +74,11 @@ export interface DrawStroke {
 
 /**
  * What a client sends for a drawing submission: a mix of concrete strokes
- * and the 'undo' / 'clear' sentinels produced by the drawing UI's undo
- * stack. The engine resolves these into a flat, validated `DrawStroke[]`
+ * (or fills) and the 'undo' / 'clear' sentinels produced by the drawing UI's
+ * undo stack. The engine resolves these into a flat, validated `DrawStroke[]`
  * before storing anything (see `resolveStrokes`) — album content never
- * contains sentinels or unvalidated points.
+ * contains sentinels or unvalidated points. Undo/clear apply uniformly to
+ * strokes and fills alike: undo pops whichever op landed last.
  */
 export type StrokeInput = DrawStroke | 'undo' | 'clear';
 
@@ -281,14 +289,25 @@ function validateStroke(stroke: unknown): DrawStroke {
   if (typeof stroke !== 'object' || stroke === null) {
     throw new IllegalActionError('gartic: malformed stroke');
   }
-  const { color, size, points } = stroke as DrawStroke;
+  const { kind, color, size, points } = stroke as DrawStroke;
+  if (kind !== undefined && kind !== 'fill') {
+    throw new IllegalActionError(`gartic: unknown stroke kind '${String(kind)}'`);
+  }
   if (typeof color !== 'string' || typeof size !== 'number' || !Array.isArray(points)) {
     throw new IllegalActionError('gartic: malformed stroke');
   }
-  if (points.length === 0) {
+  const validPoints = points.map(validatePoint);
+  if (kind === 'fill') {
+    // A fill is a flood fill seeded at exactly one point — never a multi-point path.
+    if (validPoints.length !== 1) {
+      throw new IllegalActionError('gartic: a fill op must have exactly one point');
+    }
+    return { kind: 'fill', color, size, points: validPoints };
+  }
+  if (validPoints.length === 0) {
     throw new IllegalActionError('gartic: stroke must have at least one point');
   }
-  return { color, size, points: points.map(validatePoint) };
+  return { color, size, points: validPoints };
 }
 
 /**

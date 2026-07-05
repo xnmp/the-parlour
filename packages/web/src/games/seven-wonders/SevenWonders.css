@@ -4,20 +4,25 @@
    the game (the seven card families) and cohere with the parlour palette. */
 
 .sw {
-  --c-brown: #7c5a34;
+  /* Seven card-family colours, one candy hue each (military→coral,
+     commercial→brass, civilian→cobalt, science→teal, guild→grape,
+     raw material→tangerine); manufactured goods stays a neutral gray.
+     Every family is bright now, so every ink is the same dark --ink —
+     verified 4.5:1+ against all seven bands. */
+  --c-brown: #ff9f43; /* --tangerine */
   --c-gray: #868c94;
-  --c-red: #b5433a;
-  --c-yellow: #d9a441;
-  --c-blue: #4f7fbf;
-  --c-green: #4f9d5c;
-  --c-purple: #9b6cb0;
-  --c-brown-ink: #f3e6d2;
-  --c-gray-ink: #17140f;
-  --c-red-ink: #fdeae7;
-  --c-yellow-ink: #201703;
-  --c-blue-ink: #eef3fb;
-  --c-green-ink: #0f2013;
-  --c-purple-ink: #f7edfa;
+  --c-red: #ff5d73; /* --coral */
+  --c-yellow: #ffb938; /* --brass */
+  --c-blue: #5b8cff; /* --cobalt */
+  --c-green: #3ecfa2; /* --teal */
+  --c-purple: #b07ef2; /* --grape */
+  --c-brown-ink: var(--ink);
+  --c-gray-ink: var(--ink);
+  --c-red-ink: var(--ink);
+  --c-yellow-ink: var(--ink);
+  --c-blue-ink: var(--ink);
+  --c-green-ink: var(--ink);
+  --c-purple-ink: var(--ink);
 
   display: flex;
   flex-direction: column;
@@ -31,7 +36,12 @@
   padding: var(--sp-5);
   border-radius: var(--r-panel);
   background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--felt) 82%, #0c1f18) 0%, var(--felt) 45%, #223f34 100%);
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--felt) 82%, color-mix(in srgb, var(--felt) 34%, black)) 0%,
+      var(--felt) 45%,
+      color-mix(in srgb, var(--felt) 76%, black) 100%
+    );
   box-shadow:
     inset 0 0 120px rgba(0, 0, 0, 0.45),
     var(--shadow-2);
@@ -168,7 +178,7 @@
   background: radial-gradient(circle at 50% 35%, var(--ink-3), var(--ink) 80%);
   border: 2px solid var(--brass-deep);
   box-shadow:
-    inset 0 1px 0 rgba(242, 232, 213, 0.14),
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 14%, transparent),
     var(--shadow-2);
 }
 .sw-hub__pass {
@@ -631,7 +641,7 @@
   flex-direction: column;
   gap: 6px;
   border-radius: var(--r-card);
-  background: linear-gradient(180deg, var(--paper) 0%, #e7d9bd 100%);
+  background: linear-gradient(180deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 80%, var(--paper-dim)) 100%);
   color: var(--ink);
   border: 1px solid rgba(0, 0, 0, 0.3);
   cursor: pointer;
@@ -748,15 +758,15 @@
   align-self: flex-start;
 }
 .sw-afford--yes {
-  color: #1c4a1c;
+  color: color-mix(in srgb, var(--c-green) 40%, black);
   background: color-mix(in srgb, var(--c-green) 32%, transparent);
 }
 .sw-afford--chain {
-  color: #14463f;
+  color: color-mix(in srgb, var(--teal) 40%, black);
   background: color-mix(in srgb, var(--teal) 34%, transparent);
 }
 .sw-afford--trade {
-  color: #5a3410;
+  color: color-mix(in srgb, var(--brass) 40%, black);
   background: color-mix(in srgb, var(--brass) 40%, transparent);
 }
 .sw-afford--no,
@@ -810,7 +820,7 @@
   width: 118px;
   padding: 0 0 6px;
   border-radius: 10px;
-  background: linear-gradient(180deg, var(--paper), #e7d9bd);
+  background: linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--paper) 80%, var(--paper-dim)));
   color: var(--ink);
   border: 1px solid rgba(0, 0, 0, 0.3);
   text-align: left;
@@ -1147,7 +1157,7 @@ button.sw-mini:focus-visible {
   height: 20px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 30%, #ffe6ad, var(--brass) 70%);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--brass) 40%, white), var(--brass) 70%);
   border: 1px solid var(--brass-deep);
   box-shadow: var(--shadow-1);
   transition: left 700ms var(--ease);
@@ -1265,12 +1275,16 @@ button.sw-mini:focus-visible {
 .sw-scorecard {
   padding: var(--sp-6) var(--sp-5);
   border-radius: var(--r-panel);
-  color: #2a2113;
-  background:
-    radial-gradient(120% 120% at 15% 0%, #f6ecd6, #e7d6b3 60%, #d9c49b 100%);
-  border: 1px solid #b79c69;
+  color: var(--ink);
+  background: radial-gradient(
+    120% 120% at 15% 0%,
+    var(--paper),
+    color-mix(in srgb, var(--paper) 55%, var(--paper-dim)) 60%,
+    color-mix(in srgb, var(--paper) 20%, var(--paper-dim)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--paper-dim) 70%, var(--brass-deep));
   box-shadow:
-    inset 0 0 60px rgba(120, 90, 40, 0.18),
+    inset 0 0 60px color-mix(in srgb, var(--ink) 18%, transparent),
     var(--shadow-2);
 }
 .sw-score__banner {
@@ -1287,7 +1301,7 @@ button.sw-mini:focus-visible {
 .sw-score__winner {
   font-family: var(--serif);
   font-size: clamp(1.3rem, 3.4vw, 2rem);
-  color: #3a2c12;
+  color: var(--ink);
   letter-spacing: -0.01em;
 }
 .sw-score__scroll {
@@ -1302,19 +1316,19 @@ button.sw-mini:focus-visible {
 .sw-score__table td {
   padding: var(--sp-2) var(--sp-3);
   text-align: center;
-  border-bottom: 1px solid rgba(90, 66, 30, 0.22);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   white-space: nowrap;
 }
 .sw-score__table thead th {
   font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: rgba(58, 44, 18, 0.55);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-weight: 700;
   transition: color 220ms var(--ease);
 }
 .sw-score__table thead th.is-lit {
-  color: #6a4d16;
+  color: color-mix(in srgb, var(--brass-deep) 60%, black);
 }
 .sw-score__pcol {
   text-align: left !important;
@@ -1331,17 +1345,17 @@ button.sw-mini:focus-visible {
   width: 20px;
   font-size: 1rem;
   font-weight: 700;
-  color: rgba(58, 44, 18, 0.6);
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
 }
 .sw-score__pname {
   font-family: var(--serif);
   font-weight: 700;
   font-size: 1rem;
-  color: #2a2113;
+  color: var(--ink);
 }
 .sw-score__table td {
   font-size: 1.05rem;
-  color: #4a3a1c;
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
   transition: opacity 240ms var(--ease);
 }
 .sw-score__table td.is-dim {
@@ -1353,18 +1367,18 @@ button.sw-mini:focus-visible {
 .sw-score__total {
   font-weight: 800;
   font-size: 1.3rem !important;
-  color: #2a2113;
+  color: var(--ink);
 }
 .sw-score__totalcol,
 .sw-score__total {
-  border-left: 2px solid rgba(90, 66, 30, 0.3);
+  border-left: 2px solid color-mix(in srgb, var(--ink) 30%, transparent);
 }
 .is-winner td,
 .is-winner th {
   background: color-mix(in srgb, var(--brass) 22%, transparent);
 }
 .is-winner .sw-score__pname {
-  color: #5a3d0c;
+  color: color-mix(in srgb, var(--brass-deep) 60%, black);
 }
 .is-you .sw-score__pname::after {
   content: '';

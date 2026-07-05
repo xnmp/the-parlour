@@ -1,4 +1,5 @@
-import type { Knowledge, OtherViewCard } from '@parlour/games/hanabi/engine.js';
+import type { CSSProperties } from 'react';
+import type { Color, Knowledge, OtherViewCard, Rank } from '@parlour/games/hanabi/engine.js';
 import { COLOR_LABEL, COLOR_NAME, COLORS, RANKS, hasAnyKnowledge, knowledgeSummary } from './logic';
 
 /** A tiny hand-drawn pin, echoing the GameIcon/Coaster stroke style. */
@@ -95,6 +96,56 @@ export function CardBack({
         </div>
       </div>
       {rippleKey > 0 && <span key={rippleKey} className="hb-card__ripple-fx" aria-hidden="true" />}
+    </div>
+  );
+}
+
+/** How long each successive own-card flip waits before starting, curtain-call only. */
+const END_REVEAL_STAGGER_MS = 90;
+
+interface CardOwnRevealProps {
+  index: number;
+  knowledge: Knowledge;
+  /** The card's real identity — only ever passed once the game has ended. */
+  revealed: { color: Color; rank: Rank };
+}
+
+/**
+ * Curtain call only: the viewer's own card, flipped face-up to its real
+ * identity (official Hanabi behavior — you look at your own hand once the
+ * show is over). The back face still wears whatever clues were pinned to it
+ * during play, mirroring `CardBack`; the front face matches `CardFace`'s
+ * styling so a revealed hand reads identically to everyone else's.
+ */
+export function CardOwnReveal({ index, knowledge, revealed }: CardOwnRevealProps) {
+  const style = { '--hb-reveal-delay': `${index * END_REVEAL_STAGGER_MS}ms` } as CSSProperties;
+  return (
+    <div
+      className="hb-card hb-card--endflip"
+      style={style}
+      title={`${COLOR_NAME[revealed.color]} ${revealed.rank} — here's what you knew going in: ${knowledgeSummary(knowledge)}`}
+    >
+      <div className="hb-card__flip-inner">
+        <div className="hb-card__flip-face hb-card__flip-face--back">
+          <span className="hb-card__back-motif" aria-hidden="true" />
+          <span className="hb-card__rank oldstyle" aria-hidden="true">
+            {knowledge.rank ?? '?'}
+          </span>
+          {knowledge.color && (
+            <span className="hb-card__tag" aria-hidden="true">
+              {COLOR_LABEL[knowledge.color]}
+            </span>
+          )}
+        </div>
+        <div className={`hb-card__flip-face hb-card__flip-face--front hb-card--face hb-card--${revealed.color}`}>
+          <span className="hb-card__tag" aria-hidden="true">
+            {COLOR_LABEL[revealed.color]}
+          </span>
+          <span className="hb-card__rank oldstyle" aria-hidden="true">
+            {revealed.rank}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
