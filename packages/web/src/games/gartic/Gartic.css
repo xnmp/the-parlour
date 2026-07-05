@@ -1,0 +1,457 @@
+.gartic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Banner                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.gartic-banner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--hair);
+}
+
+.gartic-banner__phase {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.gartic-banner__round {
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+}
+
+.gartic-phase-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.gartic-tagline {
+  margin: 0 0 var(--sp-4);
+  color: var(--paper-dim);
+  font-size: 0.92rem;
+}
+
+.gartic-spectator-note {
+  margin: 0;
+  padding: var(--sp-4);
+  background: var(--ink-3);
+  border: 1px dashed var(--hair-strong);
+  border-radius: var(--r-panel);
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Write / describe text forms                                            */
+/* ---------------------------------------------------------------------- */
+
+.gartic-prompt-input {
+  width: 100%;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--brass-deep);
+  border-radius: var(--r-panel);
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  box-shadow: var(--shadow-1);
+}
+
+.gartic-prompt-input::placeholder {
+  color: var(--paper-dim);
+  opacity: 0.6;
+}
+
+.gartic-write-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.gartic-write-form__row,
+.gartic-draw-form__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.gartic-char-count {
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+}
+
+.gartic-draw-form__row {
+  justify-content: flex-end;
+}
+
+.gartic-submitted-card {
+  padding: var(--sp-4) var(--sp-5);
+  background: color-mix(in srgb, var(--teal) 10%, var(--ink-2));
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+  border-radius: var(--r-panel);
+}
+
+.gartic-submitted-card__body {
+  margin: 0;
+  color: var(--paper);
+}
+
+.gartic-assignment {
+  margin: 0;
+  padding: var(--sp-5);
+  background: var(--ink-3);
+  border-left: 3px solid var(--brass);
+  border-radius: var(--r-panel);
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Countdown + time flash                                                 */
+/* ---------------------------------------------------------------------- */
+
+.gartic-countdown {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 12px;
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-pill);
+  color: var(--paper);
+}
+
+.gartic-countdown__num {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gartic-countdown__unit {
+  font-size: 0.75rem;
+  color: var(--paper-dim);
+}
+
+.gartic-countdown--urgent {
+  border-color: color-mix(in srgb, var(--coral) 55%, transparent);
+  color: var(--coral);
+  animation: gartic-shake 420ms var(--ease) infinite;
+}
+
+@keyframes gartic-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1px);
+  }
+  75% {
+    transform: translateX(1px);
+  }
+}
+
+.gartic-flash {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: color-mix(in srgb, var(--coral) 16%, var(--ink-2));
+  border: 1px solid color-mix(in srgb, var(--coral) 45%, transparent);
+  border-radius: var(--r-chip);
+  color: #ffdcd4;
+  font-size: 0.88rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Waiting strip                                                          */
+/* ---------------------------------------------------------------------- */
+
+.gartic-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+}
+
+.gartic-waiting__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.gartic-waiting__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.gartic-waiting__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+
+.gartic-waiting__mark.is-done {
+  background: color-mix(in srgb, var(--teal) 30%, transparent);
+  color: var(--teal);
+}
+
+.gartic-waiting__mark.is-pending {
+  color: var(--paper-dim);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Canvas wrap + shown drawing                                            */
+/* ---------------------------------------------------------------------- */
+
+.gartic-canvas-wrap,
+.gartic-shown-drawing {
+  display: block;
+}
+
+.gartic-canvas-wrap--done {
+  opacity: 0.92;
+}
+
+.gartic-drawing__blank-caption {
+  margin: 0;
+  padding: var(--sp-6);
+  text-align: center;
+  font-style: italic;
+  background: #efe6d2;
+  color: var(--ink-3);
+  border-radius: var(--r-panel);
+  border: 1px solid var(--ink-3);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Typewriter                                                             */
+/* ---------------------------------------------------------------------- */
+
+.gartic-type {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  color: var(--paper);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gartic-type__caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--brass);
+  vertical-align: text-bottom;
+  animation: gartic-caret-blink 800ms steps(1) infinite;
+}
+
+@keyframes gartic-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Reveal theatre                                                         */
+/* ---------------------------------------------------------------------- */
+
+.gartic-reveal-header {
+  display: flex;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.gartic-filmstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+}
+
+.gartic-filmstrip__item {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hair);
+  font-size: 0.76rem;
+  color: var(--paper-dim);
+}
+
+.gartic-filmstrip__item--done {
+  border-color: color-mix(in srgb, var(--teal) 45%, transparent);
+  color: var(--teal);
+}
+
+.gartic-filmstrip__item--now {
+  border-color: var(--brass);
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.gartic-stage {
+  padding: var(--sp-6) var(--sp-5);
+  background: radial-gradient(ellipse at top, var(--ink-2), var(--felt) 180%);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+  perspective: 1200px;
+  animation: gartic-page-turn 420ms var(--ease) both;
+}
+
+@keyframes gartic-page-turn {
+  from {
+    opacity: 0;
+    transform: rotateX(-8deg) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gartic-stage__title {
+  margin: 0 0 var(--sp-4);
+  font-size: 1.1rem;
+  color: var(--brass);
+  text-align: center;
+}
+
+.gartic-stage__empty {
+  margin: var(--sp-6) 0;
+  text-align: center;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.gartic-stage__chain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.gartic-item {
+  padding: var(--sp-4);
+  background: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-1);
+  animation: view-fade var(--fade) var(--ease) both;
+}
+
+.gartic-item--fresh {
+  border-color: color-mix(in srgb, var(--brass) 50%, transparent);
+}
+
+.gartic-item__by {
+  margin-bottom: var(--sp-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.gartic-item__canvas {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.gartic-reveal-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-5);
+}
+
+.gartic-reveal-controls__note {
+  margin: 0;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Ended — browsable albums                                               */
+/* ---------------------------------------------------------------------- */
+
+.gartic-ended__title {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.4rem;
+}
+
+.gartic-ended__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0;
+}
+
+.gartic-ended__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-pill);
+  background: var(--ink-3);
+  color: var(--paper-dim);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gartic-ended__tab.is-selected {
+  border-color: var(--brass);
+  color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 12%, var(--ink-3));
+}
+
+/* ---------------------------------------------------------------------- */
+/* Responsive                                                             */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .gartic {
+    gap: var(--sp-4);
+  }
+
+  .gartic-prompt-input,
+  .gartic-assignment {
+    font-size: 1.1rem;
+  }
+
+  .gartic-write-form__row,
+  .gartic-draw-form__row {
+    flex-wrap: wrap;
+  }
+
+  .gartic-stage {
+    padding: var(--sp-4);
+  }
+}
