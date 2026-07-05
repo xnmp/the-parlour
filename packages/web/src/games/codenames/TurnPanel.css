@@ -1,0 +1,61 @@
+.cn-turn__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.cn-turn__status {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--paper);
+  opacity: 0.9;
+}
+
+.cn-turn__clue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-chip);
+}
+
+.cn-turn__clue-word {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brass);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.cn-turn__clue-count {
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+}
+
+.cn-turn__guesses-left {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.cn-turn__actions {
+  margin-top: var(--sp-4);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+  .cn-turn__clue {
+    flex-wrap: wrap;
+  }
+  .cn-turn__guesses-left {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -1,0 +1,174 @@
+.cn-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+  perspective: 900px;
+  border-radius: var(--r-card);
+}
+
+.cn-card:disabled {
+  cursor: default;
+}
+
+.cn-card--guessable {
+  cursor: pointer;
+}
+
+.cn-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 460ms var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+  border-radius: inherit;
+}
+
+.cn-card--revealed .cn-card__inner {
+  transform: rotateY(180deg);
+}
+
+.cn-card__front,
+.cn-card__back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  backface-visibility: hidden;
+  border-radius: inherit;
+  padding: var(--sp-1);
+  text-align: center;
+}
+
+.cn-card__front {
+  background: var(--paper);
+  border: 1px solid var(--hair-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    var(--shadow-1);
+}
+
+.cn-card--guessable:hover .cn-card__front,
+.cn-card--guessable:focus-visible .cn-card__front {
+  border-color: var(--brass);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 2px color-mix(in srgb, var(--brass) 45%, transparent);
+}
+
+.cn-card--guessable:active .cn-card__front {
+  transform: scale(0.98);
+}
+
+.cn-card__word {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(0.6rem, 1.6vw, 0.92rem);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.cn-card__caption {
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* Muted spymaster key hint — a soft watermark, never a full reveal. */
+.cn-card__hint-mark {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  opacity: 0.55;
+  color: var(--ink);
+}
+
+.cn-card--hint-red .cn-card__front {
+  background: color-mix(in srgb, var(--coral) 20%, var(--paper));
+}
+.cn-card--hint-blue .cn-card__front {
+  background: color-mix(in srgb, var(--teal) 22%, var(--paper));
+}
+.cn-card--hint-bystander .cn-card__front {
+  background: color-mix(in srgb, var(--paper-dim) 24%, var(--paper));
+}
+.cn-card--hint-assassin .cn-card__front {
+  background: color-mix(in srgb, var(--ink) 22%, var(--paper));
+}
+.cn-card--hint-assassin .cn-card__hint-mark {
+  opacity: 0.7;
+}
+
+/* Revealed backs */
+.cn-card__back {
+  transform: rotateY(180deg);
+}
+
+.cn-card__back--red {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--coral) 88%, white), var(--coral));
+}
+.cn-card__back--blue {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--teal) 78%, white), var(--teal));
+}
+.cn-card__back--bystander {
+  background: linear-gradient(160deg, var(--paper-dim), color-mix(in srgb, var(--paper-dim) 70%, var(--ink-3)));
+}
+
+/* The assassin: near-black, thin coral rim, genuinely unsettling. */
+.cn-card__back--assassin {
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--ink) 92%, black) 0%, black 100%);
+  border: 1px solid var(--coral);
+  box-shadow:
+    inset 0 0 18px rgba(0, 0, 0, 0.8),
+    0 0 0 1px color-mix(in srgb, var(--coral) 55%, transparent);
+}
+
+.cn-card__back--assassin .cn-card__word {
+  color: var(--paper);
+}
+
+.cn-card__back--assassin .cn-card__caption {
+  color: var(--coral);
+  opacity: 1;
+}
+
+/* The dread pulse waits for the flip (460ms) plus this card's own stagger
+   delay to finish, so it never fights the rotation transition. */
+.cn-card--assassin.cn-card--revealed .cn-card__inner {
+  animation: cn-assassin-dread 700ms var(--ease) 1;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 460ms);
+}
+
+@keyframes cn-assassin-dread {
+  0%,
+  100% {
+    transform: rotateY(180deg) scale(1);
+  }
+  40% {
+    transform: rotateY(180deg) scale(1.06);
+  }
+  65% {
+    transform: rotateY(180deg) scale(0.98);
+  }
+}
+
+@media (max-width: 480px) {
+  .cn-card__caption {
+    display: none;
+  }
+}

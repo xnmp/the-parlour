@@ -1,0 +1,35 @@
+.cn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.cn__note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-chip);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.92rem;
+}
+
+.cn__note--brass {
+  color: var(--brass);
+  border-color: color-mix(in srgb, var(--brass) 35%, transparent);
+}
+
+.cn__table {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) minmax(180px, 220px);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .cn__table {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,38 @@
+.cn-team {
+  border-top: 3px solid var(--hair-strong);
+}
+
+.cn-team--red {
+  border-top-color: var(--coral);
+}
+
+.cn-team--blue {
+  border-top-color: var(--teal);
+}
+
+.cn-team--red .panel__title {
+  color: color-mix(in srgb, var(--coral) 80%, var(--paper-dim));
+}
+
+.cn-team--blue .panel__title {
+  color: color-mix(in srgb, var(--teal) 80%, var(--paper-dim));
+}
+
+.cn-team__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.cn-team__roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.cn-team__mark {
+  color: var(--brass);
+  font-size: 0.85rem;
+  line-height: 1;
+}
