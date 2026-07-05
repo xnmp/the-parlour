@@ -10,7 +10,10 @@ import type { Client } from './types.js';
 
 const PORT = Number(process.env.PORT ?? 8090);
 const here = dirname(fileURLToPath(import.meta.url));
-const webDist = resolve(here, '../../web/dist');
+// WEB_DIST override lets parallel e2e runners serve isolated builds.
+const webDist = process.env.WEB_DIST
+  ? resolve(process.env.WEB_DIST)
+  : resolve(here, '../../web/dist');
 
 const hub = new Hub(engines);
 const serveStatic = createStaticHandler(webDist);

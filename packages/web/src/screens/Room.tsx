@@ -69,11 +69,11 @@ function ResultBanner({
 }) {
   const won = isWinner(result, you);
   return (
-    <div className={`result ${won ? 'result--win' : ''}`}>
+    <div className={`result ${won ? 'result--win' : ''}`} data-testid="match-result">
       <div className="result__title">{won ? 'A fine hand.' : 'The hand is played.'}</div>
-      <div className="result__summary">{result.summary}</div>
+      <div className="result__summary" data-testid="match-summary">{result.summary}</div>
       {result.winners.length > 0 && (
-        <div className="result__winners">Winners: {result.winners.join(', ')}</div>
+        <div className="result__winners" data-testid="match-winners">Winners: {result.winners.join(', ')}</div>
       )}
     </div>
   );
