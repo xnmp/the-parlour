@@ -13,6 +13,15 @@ const BOARD_SIZE = 25;
 const MAX_CLUE_WORD_LENGTH = 20;
 const MAX_CLUE_COUNT = 9;
 
+/**
+ * How long the finished board (winner banner, final flip, assassin reveal)
+ * stays on screen before status() reports 'ended' and the shell takes over.
+ * BUG FIX: without this linger, status() ended in the same server flush that
+ * delivered the winning card, so the client unmounted the game (gameEnded
+ * clears the view) milliseconds after — nobody ever saw the win.
+ */
+export const WINNER_LINGER_MS = 4000;
+
 function systemChat(text: string): GameEvent {
   return { type: 'chat', from: '⁂', kind: 'system', text };
 }
@@ -94,6 +103,7 @@ export function applyGuess(
   state: State,
   playerId: PlayerId,
   action: Extract<Action, { type: 'guess' }>,
+  now: number,
 ): { state: State; events: GameEvent[] } {
   assertActive(state);
 
@@ -128,7 +138,7 @@ export function applyGuess(
     const summary = assassinLine(guessingTeam, winner);
     events.push(systemChat(summary));
     return {
-      state: { ...state, revealed, winner, summary },
+      state: { ...state, revealed, winner, summary, endedAt: now },
       events,
     };
   }
@@ -139,7 +149,7 @@ export function applyGuess(
     const summary = lastAgentLine(winner);
     events.push(systemChat(summary));
     return {
-      state: { ...state, revealed, winner, summary },
+      state: { ...state, revealed, winner, summary, endedAt: now },
       events,
     };
   }
@@ -185,4 +195,14 @@ export function applyEndGuessing(
     state: { ...state, turn: freshTurn(otherTeam(team)) },
     events: [systemChat(turnEndsLine(team))],
   };
+}
+
+/**
+ * Time-based logic: the only clock this game keeps is the post-win linger.
+ * Returns null (no change) while active, mid-linger, or already finished.
+ */
+export function applyTick(state: State, now: number): { state: State; events: GameEvent[] } | null {
+  if (state.winner === null || state.finished || state.endedAt === null) return null;
+  if (now - state.endedAt < WINNER_LINGER_MS) return null;
+  return { state: { ...state, finished: true }, events: [] };
 }

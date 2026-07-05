@@ -50,6 +50,15 @@ export interface State {
   winner: Team | null;
   /** Narration for the ending, set alongside `winner`; null while active. */
   summary: string | null;
+  /**
+   * Server clock (EngineCtx.now) at the moment `winner` was decided; null
+   * while active. The win lingers on screen for a short window before
+   * status() reports 'ended' — without it the shell tears the board down in
+   * the same instant the winning card flips, so nobody ever sees the win.
+   */
+  endedAt: number | null;
+  /** True once the post-win linger has elapsed; only then does status() end. */
+  finished: boolean;
 }
 
 export type Action =

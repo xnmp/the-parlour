@@ -28,7 +28,9 @@ export function buildView(state: State, viewer: PlayerId | null): View {
 }
 
 export function computeStatus(state: State): GameStatus {
-  if (state.winner === null) {
+  // A decided game stays 'active' (winner banner on screen) until the
+  // post-win linger elapses and tick() marks it finished (WINNER_LINGER_MS).
+  if (state.winner === null || !state.finished) {
     return { phase: 'active' };
   }
   const winner = state.winner;

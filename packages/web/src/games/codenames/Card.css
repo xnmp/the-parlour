@@ -27,6 +27,13 @@
   transition: transform 460ms var(--ease);
   transition-delay: var(--reveal-delay, 0ms);
   border-radius: inherit;
+  /* BUG FIX: the 3D-positioned faces (preserve-3d planes inside each card's
+     perspective) are hit-tested by Chromium against their transformed planes,
+     which misattributes clicks to a *neighboring* card once any card on the
+     board is flipped — clicking one word could reveal the card below it.
+     The <button> is the interactive element; its flip layers are purely
+     visual, so they must never be pointer targets. */
+  pointer-events: none;
 }
 
 .cn-card--revealed .cn-card__inner {

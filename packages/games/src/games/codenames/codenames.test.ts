@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng, IllegalActionError } from '@parlour/shared';
 import type { EngineCtx, GamePlayer } from '@parlour/shared';
 import { engine } from './engine.js';
-import type { Action } from './engine.js';
+import type { Action, State } from './engine.js';
+import { WINNER_LINGER_MS } from './rules.js';
 
 // -- test helpers -----------------------------------------------------------
 
@@ -12,6 +13,18 @@ function makePlayers(n: number): GamePlayer[] {
 
 function makeCtx(seed: number, now = 1_000): EngineCtx {
   return { now, rng: createRng(seed) };
+}
+
+/**
+ * A decided game lingers (status stays 'active', winner on screen) until the
+ * post-win window elapses; advance the clock past it via tick to reach the
+ * ended status the shell acts on.
+ */
+function finishMatch(state: State, ctx: EngineCtx): State {
+  expect(engine.status(state).phase).toBe('active');
+  const ticked = engine.tick!(state, { now: ctx.now + WINNER_LINGER_MS, rng: ctx.rng });
+  expect(ticked).not.toBeNull();
+  return ticked!.state;
 }
 
 /** Indices in `key` (as seen by a spymaster view) matching `color`. */
@@ -185,17 +198,17 @@ describe('codenames: full scripted game to a win', () => {
       }
     });
 
-    const status = engine.status(state);
+    const finalView = engine.view(state, null);
+    expect(finalView.winner).toBe(startingTeam);
+    expect(finalView.score[startingTeam]).toBe(0);
+
+    const status = engine.status(finishMatch(state, ctx));
     expect(status.phase).toBe('ended');
     if (status.phase === 'ended') {
       expect(status.summary.toLowerCase()).toContain('last agent');
       const winnerIds = seats.filter((s) => s.team === startingTeam).map((s) => s.id);
       expect(status.winners.slice().sort()).toEqual(winnerIds.slice().sort());
     }
-
-    const finalView = engine.view(state, null);
-    expect(finalView.winner).toBe(startingTeam);
-    expect(finalView.score[startingTeam]).toBe(0);
   });
 });
 
@@ -313,15 +326,15 @@ describe('codenames: assassin', () => {
     state = result.state;
 
     expect(result.events).toContainEqual({ type: 'reveal', index: assassinIndex, card: 'assassin' });
+    expect(engine.view(state, null).winner).toBe(otherTeam);
 
-    const status = engine.status(state);
+    const status = engine.status(finishMatch(state, ctx));
     expect(status.phase).toBe('ended');
     if (status.phase === 'ended') {
       expect(status.summary.toLowerCase()).toContain('assassin');
       const winnerIds = seats.filter((s) => s.team === otherTeam).map((s) => s.id);
       expect(status.winners.slice().sort()).toEqual(winnerIds.slice().sort());
     }
-    expect(engine.view(state, null).winner).toBe(otherTeam);
   });
 });
 
@@ -363,9 +376,8 @@ describe('codenames: revealing the opposing color', () => {
       expect(guess.events).toContainEqual({ type: 'reveal', index, card: otherTeam });
 
       const isLast = round === opposingIndices.length - 1;
-      const status = engine.status(state);
       if (!isLast) {
-        expect(status.phase).toBe('active');
+        expect(engine.status(state).phase).toBe('active');
         expect(engine.view(state, null).turn.team).toBe(otherTeam);
 
         // Other team's turn: give a clue then pass, revealing nothing, so
@@ -379,13 +391,14 @@ describe('codenames: revealing the opposing color', () => {
         state = engine.applyAction(state, otherOperative, { type: 'endGuessing' }, ctx).state;
         expect(engine.view(state, null).turn.team).toBe(startingTeam);
       } else {
+        expect(engine.view(state, null).winner).toBe(otherTeam);
+        const status = engine.status(finishMatch(state, ctx));
         expect(status.phase).toBe('ended');
         if (status.phase === 'ended') {
           expect(status.summary.toLowerCase()).toContain('last agent');
           const winnerIds = seats.filter((s) => s.team === otherTeam).map((s) => s.id);
           expect(status.winners.slice().sort()).toEqual(winnerIds.slice().sort());
         }
-        expect(engine.view(state, null).winner).toBe(otherTeam);
       }
     });
   });
@@ -513,7 +526,7 @@ describe('codenames: illegal actions', () => {
     ).toThrow(IllegalActionError);
   });
 
-  it('rejects any action once the game has ended', () => {
+  it('rejects any action once the game has been decided, even during the linger', () => {
     const { state: s0, ctx, startSpymaster, startOperative, key } = deal(22);
     const assassinIndex = key.indexOf('assassin');
     let state = engine.applyAction(
@@ -524,9 +537,61 @@ describe('codenames: illegal actions', () => {
     ).state;
     state = engine.applyAction(state, startOperative, { type: 'guess', index: assassinIndex }, ctx)
       .state;
-    expect(engine.status(state).phase).toBe('ended');
+    // The room lingers on the win (status still 'active'), but play is over:
+    // every further action must be rejected immediately.
+    expect(engine.status(state).phase).toBe('active');
     expect(() =>
       engine.applyAction(state, startSpymaster, { type: 'clue', word: 'AFTER', count: 1 }, ctx),
     ).toThrow(IllegalActionError);
+
+    const finished = finishMatch(state, ctx);
+    expect(engine.status(finished).phase).toBe('ended');
+    expect(() =>
+      engine.applyAction(finished, startSpymaster, { type: 'clue', word: 'AFTER', count: 1 }, ctx),
+    ).toThrow(IllegalActionError);
+  });
+});
+
+// -- post-win linger ----------------------------------------------------
+
+describe('codenames: post-win linger', () => {
+  function winNow(seed: number) {
+    const dealt = deal(seed);
+    const { state: s0, ctx, startSpymaster, startOperative, key } = dealt;
+    const assassinIndex = key.indexOf('assassin');
+    let state = engine.applyAction(
+      s0,
+      startSpymaster,
+      { type: 'clue', word: 'OOPS', count: 1 },
+      ctx,
+    ).state;
+    state = engine.applyAction(state, startOperative, { type: 'guess', index: assassinIndex }, ctx)
+      .state;
+    return { state, ctx, dealt };
+  }
+
+  it('keeps the room active (winner visible) until the linger elapses, then ends it', () => {
+    const { state, ctx, dealt } = winNow(30);
+
+    // Decided but not finished: the shell keeps the game mounted, and every
+    // viewer's view carries the winner so the banner can render.
+    expect(engine.status(state).phase).toBe('active');
+    expect(engine.view(state, null).winner).toBe(dealt.otherTeam);
+
+    // Mid-linger ticks are no-ops (server skips re-broadcasting).
+    expect(engine.tick!(state, { now: ctx.now + WINNER_LINGER_MS - 1, rng: ctx.rng })).toBeNull();
+
+    // Once the window passes, one tick flips the match to ended.
+    const done = engine.tick!(state, { now: ctx.now + WINNER_LINGER_MS, rng: ctx.rng });
+    expect(done).not.toBeNull();
+    expect(engine.status(done!.state).phase).toBe('ended');
+
+    // Ticking a finished game changes nothing further.
+    expect(engine.tick!(done!.state, { now: ctx.now + WINNER_LINGER_MS * 2, rng: ctx.rng })).toBeNull();
+  });
+
+  it('never ticks an undecided game', () => {
+    const { state, ctx } = deal(31);
+    expect(engine.tick!(state, { now: ctx.now + WINNER_LINGER_MS * 10, rng: ctx.rng })).toBeNull();
   });
 });

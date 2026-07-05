@@ -57,6 +57,7 @@ export function Card({ index, word, color, keyColor, canGuess, revealDelayMs, on
       disabled={disabled}
       aria-label={label}
       data-testid={`codenames-card-${index}`}
+      data-key={hint ?? undefined}
       onClick={() => {
         if (canGuess && !revealed) onGuess(index);
       }}

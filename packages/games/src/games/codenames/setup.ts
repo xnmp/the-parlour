@@ -62,5 +62,7 @@ export function createInitialState(players: readonly GamePlayer[], ctx: EngineCt
     turn: { team: startingTeam, stage: 'clue', clue: null, guessesLeft: 0 },
     winner: null,
     summary: null,
+    endedAt: null,
+    finished: false,
   };
 }
