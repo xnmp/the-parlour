@@ -22,6 +22,19 @@ import { IllegalActionError } from '@parlour/shared';
 const WRITE_DEADLINE_MS = 60_000;
 const DRAW_DEADLINE_MS = 120_000;
 const DESCRIBE_DEADLINE_MS = 60_000;
+/**
+ * How long the post-reveal album browse (the 'ended' phase) stays open
+ * before the match actually closes. Seat 0 can close it early with a second
+ * `finish` — the same early-advance pattern every timed round has.
+ *
+ * BUG FIX: status() used to report 'ended' the moment `finish` flipped the
+ * phase, so the hub tore the match down in the same action and the browsable
+ * ended view — which the spec ("ended: everything") and the web UI's
+ * EndedPhase both define — never reached players. The 'ended' phase is now
+ * an active, timed epilogue; only `closed` (early close by seat 0, or this
+ * deadline via tick) ends the match.
+ */
+const ENDED_BROWSE_MS = 60_000;
 const MAX_STROKES = 300;
 const CANVAS_WIDTH = 960;
 const CANVAS_HEIGHT = 540;
@@ -107,12 +120,17 @@ export interface State {
   readonly players: readonly GamePlayer[];
   /** 0 = write phase; 1..players.length-1 = passing rounds; beyond = reveal. */
   readonly round: number;
-  /** ms-epoch deadline for the current round; null in reveal/ended. */
+  /**
+   * ms-epoch deadline for the current round; null in reveal. During 'ended'
+   * it is the album-browse auto-close deadline (null once closed).
+   */
   readonly deadline: number | null;
   readonly albums: readonly (readonly AlbumItem[])[];
   /** Ids of players who have acted this round. */
   readonly submitted: readonly PlayerId[];
   readonly reveal: RevealCursor | null;
+  /** True once the ended-phase album browse is over — the terminal state. */
+  readonly closed: boolean;
 }
 
 /** Actions accepted by the Gartic Phone engine. */
@@ -123,7 +141,11 @@ export type Action =
   | { readonly type: 'submitDrawing'; readonly strokes: readonly StrokeInput[] }
   /** Reveal phase, seat 0 only: reveal the next chain item. */
   | { readonly type: 'revealNext' }
-  /** Reveal phase, seat 0 only, once fully revealed: end the match. */
+  /**
+   * Seat 0 only. In the reveal phase (once fully revealed): roll the
+   * credits — open the album-browse epilogue. In the 'ended' phase: close
+   * the browse early and end the match.
+   */
   | { readonly type: 'finish' };
 
 /**
@@ -428,20 +450,34 @@ function applyRevealNext(state: State, playerId: PlayerId): ActionResult<State> 
   };
 }
 
-function applyFinish(state: State, playerId: PlayerId): ActionResult<State> {
-  if (state.phase !== 'reveal') {
-    throw new IllegalActionError(`gartic: finish is not valid during '${state.phase}'`);
-  }
+/** Terminal transition out of the ended-phase album browse. */
+function closeMatch(state: State): State {
+  return { ...state, closed: true, deadline: null };
+}
+
+function applyFinish(state: State, playerId: PlayerId, ctx: EngineCtx): ActionResult<State> {
   const author = requirePlayer(state, playerId);
   if (author.seat !== 0) {
     throw new IllegalActionError('gartic: only seat 0 drives the reveal');
+  }
+  if (state.phase === 'ended') {
+    if (state.closed) {
+      throw new IllegalActionError('gartic: the album is already closed');
+    }
+    return { state: closeMatch(state) };
+  }
+  if (state.phase !== 'reveal') {
+    throw new IllegalActionError(`gartic: finish is not valid during '${state.phase}'`);
   }
   const n = state.players.length;
   const cursor = state.reveal ?? { album: 0, step: 0 };
   if (cursor.album * n + cursor.step < n * n) {
     throw new IllegalActionError('gartic: cannot finish before the last reveal step');
   }
-  return { state: { ...state, phase: 'ended' } };
+  return {
+    state: { ...state, phase: 'ended', deadline: ctx.now + ENDED_BROWSE_MS },
+    events: [{ type: 'phase', phase: 'ended', round: state.round }],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -468,6 +504,7 @@ export const engine: GameEngine<State, Action, View> = {
       albums: seated.map(() => []),
       submitted: [],
       reveal: null,
+      closed: false,
     };
   },
   applyAction(
@@ -484,7 +521,7 @@ export const engine: GameEngine<State, Action, View> = {
       case 'revealNext':
         return applyRevealNext(state, player);
       case 'finish':
-        return applyFinish(state, player);
+        return applyFinish(state, player, ctx);
       default:
         throw new IllegalActionError(
           `gartic: unknown action type '${(action as { type: string }).type}'`,
@@ -496,6 +533,12 @@ export const engine: GameEngine<State, Action, View> = {
     const events: GameEvent[] = [];
     let changed = false;
     while (current.deadline !== null && ctx.now >= current.deadline) {
+      if (current.phase === 'ended') {
+        // Album-browse epilogue timed out — close the match for real.
+        current = closeMatch(current);
+        changed = true;
+        continue;
+      }
       const result = completeRound(current, ctx);
       current = result.state;
       if (result.events) events.push(...result.events);
@@ -572,7 +615,9 @@ export const engine: GameEngine<State, Action, View> = {
     };
   },
   status(state: State): GameStatus {
-    if (state.phase !== 'ended') return { phase: 'active' };
+    // The 'ended' phase itself is the (still-active) album-browse epilogue;
+    // the match only ends once it is closed. See ENDED_BROWSE_MS.
+    if (state.phase !== 'ended' || !state.closed) return { phase: 'active' };
     return {
       phase: 'ended',
       winners: state.players.map((p) => p.id),

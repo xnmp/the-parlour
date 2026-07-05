@@ -57,7 +57,7 @@ export default function Gartic(props: GameUIProps) {
       {view.phase === 'draw' && <DrawPhase view={view} send={send} you={you} players={players} />}
       {view.phase === 'describe' && <DescribePhase view={view} send={send} you={you} players={players} />}
       {view.phase === 'reveal' && <RevealPhase view={view} send={send} you={you} players={players} />}
-      {view.phase === 'ended' && <EndedPhase view={view} players={players} />}
+      {view.phase === 'ended' && <EndedPhase view={view} send={send} you={you} players={players} />}
     </div>
   );
 }

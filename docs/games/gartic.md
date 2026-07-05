@@ -18,8 +18,13 @@
 - **Reveal**: albums shown one at a time, host advances steps with
   `{ type: 'revealNext' }` (each step shows the next chain item of the
   current album; then next album). After last step, `{ type: 'finish' }`
-  (host) → ended. Everyone wins ("winners" = all players; summary "The
-  telephone is broken beyond repair").
+  (host) → **ended (album browse)**: a still-active epilogue where everyone
+  can browse the full albums. The match actually closes — and only then does
+  `status()` report ended — when seat 0 sends `finish` again, or after a 60s
+  browse deadline (tick). (Bug fix: `status()` used to report ended the
+  instant `finish` landed, so the hub tore the match down before the
+  browsable ended view ever reached players.) Everyone wins ("winners" =
+  all players; summary "The telephone is broken beyond repair").
 
 ## State
 

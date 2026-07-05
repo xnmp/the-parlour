@@ -37,6 +37,9 @@ export const REVEAL_ALBUM_TITLE = (owner: string): string => `${owner}'s telepho
 
 export const ENDED_TITLE = 'The telephone is broken beyond repair';
 export const ENDED_SUBTITLE = 'Every line, start to finish. Have a browse.';
+export const ENDED_CLOSE_LABEL = 'Close the album';
+export const ENDED_CLOSE_NOTE = (name: string): string =>
+  `${name} will close the album once the table's had its fill.`;
 
 export const blankDrawingCaption = "The artist submitted a blank canvas. Bold choice.";
 

@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import type { View } from '@parlour/games/gartic/engine.js';
+import type { Action, View } from '@parlour/games/gartic/engine.js';
+import { Button } from '../../components/Button';
 import { Panel } from '../../components/Panel';
-import { ENDED_SUBTITLE, ENDED_TITLE } from './copy';
+import { playSound } from '../../lib/sound';
+import { ENDED_CLOSE_LABEL, ENDED_CLOSE_NOTE, ENDED_SUBTITLE, ENDED_TITLE, PROJECTIONIST_BADGE } from './copy';
 import { RevealItemCard } from './RevealItemCard';
 
 type EndedView = Extract<View, { phase: 'ended' }>;
@@ -9,6 +11,8 @@ type Roster = readonly { id: string; name: string; seat: number }[];
 
 interface EndedPhaseProps {
   view: EndedView;
+  send: (action: Action) => void;
+  you: string | null;
   players: Roster;
 }
 
@@ -18,10 +22,16 @@ const ownerName = (players: Roster, seat: number): string =>
 const authorName = (players: Roster, id: string): string =>
   players.find((p) => p.id === id)?.name ?? 'someone';
 
-export function EndedPhase({ view, players }: EndedPhaseProps) {
+export function EndedPhase({ view, send, you, players }: EndedPhaseProps) {
   const albums = view.albums;
   const [selected, setSelected] = useState(0);
   const activeIndex = Math.min(selected, Math.max(albums.length - 1, 0));
+
+  // The 'ended' phase is a still-active album-browse epilogue; the match
+  // ends when the projectionist (seat 0) closes it with a second `finish`
+  // (or the engine's browse deadline auto-closes it).
+  const driver = players.find((p) => p.seat === 0) ?? null;
+  const isProjectionist = you !== null && driver !== null && you === driver.id;
 
   return (
     <div className="gartic-phase-panel view-enter">
@@ -52,6 +62,25 @@ export function EndedPhase({ view, players }: EndedPhaseProps) {
               <RevealItemCard key={i} item={item} authorName={authorName(players, item.author)} isFresh={false} />
             ))}
           </div>
+        </div>
+
+        <div className="gartic-reveal-controls">
+          {isProjectionist ? (
+            <Button
+              variant="brass"
+              data-testid="gartic-finish"
+              onClick={() => {
+                playSound('tap');
+                send({ type: 'finish' });
+              }}
+            >
+              {ENDED_CLOSE_LABEL}
+            </Button>
+          ) : (
+            <p className="gartic-reveal-controls__note">
+              {ENDED_CLOSE_NOTE(driver?.name ?? PROJECTIONIST_BADGE)}
+            </p>
+          )}
         </div>
       </Panel>
     </div>

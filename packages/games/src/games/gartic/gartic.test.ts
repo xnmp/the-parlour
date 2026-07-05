@@ -317,7 +317,12 @@ describe('gartic engine', () => {
     expect(() => apply(state, 'p0', { type: 'finish' }, 0)).toThrow(IllegalActionError);
   });
 
-  it('rejects finish before the reveal is fully walked through, then ends the match on finish', () => {
+  // BUG FIX coverage: finish used to make status() report 'ended'
+  // immediately, so the hub tore the match down before anyone could see the
+  // browsable ended view. The 'ended' phase is now a still-active epilogue;
+  // the match only ends once seat 0 closes it (second finish) or the browse
+  // deadline passes (tick).
+  it('rejects finish before the reveal is fully walked through, then opens a browsable epilogue', () => {
     const ps = players(2);
     let state = engine.init(ps, ctx(0));
     state = submitAll(state, 0);
@@ -327,18 +332,48 @@ describe('gartic engine', () => {
     expect(() => apply(state, 'p0', { type: 'finish' }, 0)).toThrow(IllegalActionError);
 
     state = fullyReveal(state, 'p0');
-    state = apply(state, 'p0', { type: 'finish' }, 0);
+    state = apply(state, 'p0', { type: 'finish' }, 5_000);
     expect(state.phase).toBe('ended');
 
-    const status = engine.status(state);
-    expect(status).toEqual({
+    // Epilogue: everyone can browse — the match is still active, with the
+    // full albums exposed in the ended view.
+    expect(engine.status(state)).toEqual({ phase: 'active' });
+    const view = engine.view(state, 'p0');
+    expect(view.phase).toBe('ended');
+    if (view.phase === 'ended') {
+      expect(view.albums.every((chain) => chain.length === 2)).toBe(true);
+    }
+
+    // Only seat 0 may close the browse; a second finish from seat 0 ends it.
+    expect(() => apply(state, 'p1', { type: 'finish' }, 6_000)).toThrow(IllegalActionError);
+    state = apply(state, 'p0', { type: 'finish' }, 6_000);
+    expect(engine.status(state)).toEqual({
       phase: 'ended',
       winners: ['p0', 'p1'],
       summary: 'The telephone is broken beyond repair',
     });
 
-    const view = engine.view(state, 'p0');
-    expect(view.phase).toBe('ended');
+    // Once closed, another finish is meaningless.
+    expect(() => apply(state, 'p0', { type: 'finish' }, 7_000)).toThrow(IllegalActionError);
+  });
+
+  it('auto-closes the ended-phase album browse via tick once its deadline passes', () => {
+    const ps = players(2);
+    let state = engine.init(ps, ctx(0));
+    state = submitAll(state, 0);
+    state = submitAll(state, 1_000);
+    state = fullyReveal(state, 'p0');
+    state = apply(state, 'p0', { type: 'finish' }, 5_000);
+    expect(state.phase).toBe('ended');
+    expect(state.deadline).not.toBeNull();
+
+    // Still browsing before the deadline.
+    expect(engine.tick!(state, ctx(state.deadline! - 1))).toBeNull();
+    expect(engine.status(state)).toEqual({ phase: 'active' });
+
+    const result = engine.tick!(state, ctx(state.deadline!));
+    expect(result).not.toBeNull();
+    expect(engine.status(result!.state).phase).toBe('ended');
   });
 
   it('rejects unknown action types', () => {
