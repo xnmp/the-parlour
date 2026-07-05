@@ -90,9 +90,33 @@ describe('placement order', () => {
     const places = Object.fromEntries(h.view(null).standings.map((s) => [s.id, s.place]));
     expect(places).toEqual({ p2: 1, p0: 2, p1: 3 });
 
+    // status() reports 'ended' only after the finale beat has played out.
+    h.at(60_000).tick();
     const status = engine.status(h.state);
     expect(status).toMatchObject({ phase: 'ended', winners: ['p2'] });
     expect(status.phase === 'ended' && status.summary).toContain('P2');
+  });
+});
+
+describe('finale linger', () => {
+  it("holds status 'active' for a beat after the match is decided, then reports 'ended'", () => {
+    const h = new Harness(mkPlayers(2), 5);
+    h.state = setPlayer(h.state, 0, { board: FULL_FIELD, active: T_SPAWN });
+    h.at(1000).act('p0', 'hardDrop'); // p0 out → match decided
+
+    // Decided immediately: views show the finale, further actions are rejected…
+    expect(h.state.ended).toBe(true);
+    expect(h.view(null).ended).toBe(true);
+    expect(h.view(null).winner).toBe('p1');
+    expect(() => h.act('p1', 'left')).toThrow(IllegalActionError);
+    // …but the shell isn't told to tear down yet.
+    expect(engine.status(h.state).phase).toBe('active');
+
+    h.at(1100).tick();
+    expect(engine.status(h.state).phase).toBe('active');
+
+    h.at(60_000).tick();
+    expect(engine.status(h.state)).toMatchObject({ phase: 'ended', winners: ['p1'] });
   });
 });
 

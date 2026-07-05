@@ -35,6 +35,15 @@ const LOCK_DELAY_MS = 500;
 const MAX_LOCK_RESETS = 15;
 const QUEUE_SIZE = 5;
 const PERFECT_CLEAR_BONUS = 6;
+/**
+ * Finale beat: once the match is decided the state freezes (`ended` is true,
+ * further actions are rejected, and views show the result banner / KO stamps /
+ * final standings), but {@link engine.status} keeps reporting 'active' for
+ * this long so the shell doesn't tear the board down before anyone sees the
+ * finale. Without it the deciding KO and the teardown land in the same
+ * broadcast and the in-game result UI can never render.
+ */
+const FINALE_LINGER_MS = 2500;
 /** Garbage rows sent per line-clear count (before combo/b2b/pc bonuses). */
 const LINE_ATTACK: Readonly<Record<number, number>> = { 0: 0, 1: 0, 2: 1, 3: 2, 4: 4 };
 
@@ -122,7 +131,10 @@ export interface State {
   readonly clock: number;
   /** Player ids in the order they were eliminated (first out first). */
   readonly eliminationOrder: readonly PlayerId[];
+  /** True from the instant the match is decided (actions rejected, finale UI shown). */
   readonly ended: boolean;
+  /** Clock at which the match was decided; drives the {@link FINALE_LINGER_MS} beat. */
+  readonly endedAt: number | null;
   readonly winner: PlayerId | null;
 }
 
@@ -474,6 +486,7 @@ function finalize(state: State, work: Work): State {
     clock: work.now,
     eliminationOrder: work.eliminationOrder,
     ended,
+    endedAt: ended ? work.now : null,
     winner,
   };
 }
@@ -670,7 +683,15 @@ export const engine: GameEngine<State, Action, View> = {
         lockResets: 0,
       };
     });
-    return { players: ps, startedAt: now, clock: now, eliminationOrder: [], ended: false, winner: null };
+    return {
+      players: ps,
+      startedAt: now,
+      clock: now,
+      eliminationOrder: [],
+      ended: false,
+      endedAt: null,
+      winner: null,
+    };
   },
 
   applyAction(state: State, player: PlayerId, action: Action, ctx: EngineCtx): ActionResult<State> {
@@ -703,7 +724,12 @@ export const engine: GameEngine<State, Action, View> = {
   },
 
   tick(state: State, ctx: EngineCtx): ActionResult<State> | null {
-    if (state.ended) return null;
+    if (state.ended) {
+      // Finale beat: the decided board stays on screen; only the clock
+      // advances until status() flips to 'ended' and the shell tears down.
+      if (ctx.now <= state.clock) return null;
+      return { state: { ...state, clock: ctx.now } };
+    }
     const work = makeWork(state, ctx);
     const gm = gravityMs(state, ctx.now);
     let changed = false;
@@ -735,7 +761,9 @@ export const engine: GameEngine<State, Action, View> = {
   },
 
   status(state: State): GameStatus {
-    if (state.ended) {
+    const lingered =
+      state.ended && state.endedAt !== null && state.clock - state.endedAt >= FINALE_LINGER_MS;
+    if (lingered) {
       const winnerP = state.winner ? state.players.find((p) => p.id === state.winner) : undefined;
       return {
         phase: 'ended',

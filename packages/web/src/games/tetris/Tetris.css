@@ -8,6 +8,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+  /* The shell's main column is far narrower than the viewport (chat rail +
+     max-width cap), so the responsive switches below key on the space the
+     game ACTUALLY has — container queries, not viewport media queries. Keyed
+     to the viewport, the three-column layout was picked at desktop widths
+     whose main column can't fit it, collapsing the playfield to 0px wide. */
+  container-type: inline-size;
 }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
@@ -37,13 +43,15 @@
   grid-template-areas: 'rail rivals';
 }
 
-@media (max-width: 1099px) {
+/* Three columns need rail(≥180) + full board stage(≈434) + rivals(≥200) +
+   gaps ≈ 880px of CONTAINER; below that, rivals drop under the stage. */
+@container (max-width: 879px) {
   .tetris__layout {
     grid-template-columns: minmax(170px, 200px) auto;
     grid-template-areas: 'rail stage' 'rivals rivals';
   }
 }
-@media (max-width: 768px) {
+@container (max-width: 640px) {
   .tetris__layout {
     grid-template-columns: 1fr;
     grid-template-areas: 'stage' 'rivals' 'rail';
@@ -567,7 +575,7 @@
   border-bottom-width: 2px;
   border-radius: 5px;
 }
-@media (max-width: 560px) {
+@container (max-width: 560px) {
   .tetris-keys {
     grid-template-columns: repeat(2, auto);
   }
