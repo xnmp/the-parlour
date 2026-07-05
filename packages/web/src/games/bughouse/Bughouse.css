@@ -1,0 +1,421 @@
+/* Transfer Chess (bughouse) — two boards, one team, pieces that change hands.
+   Square colors are derived tints of existing theme tokens (no new globals). */
+
+.bh {
+  --bh-light: color-mix(in srgb, var(--paper) 88%, var(--brass) 12%);
+  --bh-dark: color-mix(in srgb, var(--felt) 60%, var(--ink) 40%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ── Top bar: matchup line + resign ─────────────────────────────────────── */
+
+.bh__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.bh__matchup {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--paper);
+}
+
+.bh__resign[data-armed='true'] {
+  animation: bh-armed-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes bh-armed-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+/* ── Result banner ───────────────────────────────────────────────────────── */
+
+.bh__result {
+  width: 100%;
+  padding: var(--sp-4);
+  text-align: center;
+  background: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent);
+  border-radius: var(--r-panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brass) 30%, transparent),
+    var(--shadow-2);
+  animation: view-fade var(--fade) var(--ease) both;
+}
+
+.bh__result-headline {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  color: var(--brass);
+}
+
+.bh__result-detail {
+  margin: var(--sp-1) 0 0;
+  color: var(--paper-dim);
+}
+
+/* ── Boards row ───────────────────────────────────────────────────────────── */
+
+.bh__boards {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-5);
+}
+
+.bh__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-2);
+  padding: var(--sp-3);
+}
+
+.bh__panel--primary {
+  flex: 1.18 1 0;
+}
+
+.bh__panel--secondary {
+  flex: 0.82 1 0;
+  opacity: 0.94;
+}
+
+.bh__boards--spectator .bh__panel--primary,
+.bh__boards--spectator .bh__panel--secondary {
+  flex: 1 1 0;
+  opacity: 1;
+}
+
+.bh__panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.bh__panel-label {
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.bh__turn {
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+  font-style: italic;
+  text-align: right;
+}
+
+.bh__turn--check {
+  color: var(--coral);
+  font-weight: 600;
+  font-style: normal;
+}
+
+.bh__side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* ── The 8x8 grid ─────────────────────────────────────────────────────────── */
+
+.bh__grid-wrap {
+  position: relative;
+}
+
+.bh__grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 3px solid var(--ink-3);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.bh__grid--idle {
+  filter: saturate(0.92);
+}
+
+.bh__square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+
+.bh__square--light {
+  background: var(--bh-light);
+}
+
+.bh__square--dark {
+  background: var(--bh-dark);
+}
+
+button.bh__square {
+  cursor: pointer;
+}
+
+button.bh__square:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.bh__square--selected {
+  box-shadow: inset 0 0 0 3px var(--brass);
+}
+
+.bh__square--last::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--brass) 24%, transparent);
+  pointer-events: none;
+}
+
+.bh__square--check {
+  box-shadow: inset 0 0 0 3px var(--coral);
+  animation: bh-check-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes bh-check-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 3px var(--coral);
+  }
+  50% {
+    box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--coral) 55%, transparent);
+  }
+}
+
+.bh__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: bh-flash 420ms var(--ease) both;
+}
+
+@keyframes bh-flash {
+  from {
+    box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--brass) 70%, transparent);
+  }
+  to {
+    box-shadow: inset 0 0 0 4px transparent;
+  }
+}
+
+.bh__piece {
+  display: flex;
+  width: 82%;
+  height: 82%;
+  align-items: center;
+  justify-content: center;
+}
+
+.bh__piece--pop {
+  animation: bh-pop 260ms var(--ease) both;
+}
+
+@keyframes bh-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bh__dot {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brass) 65%, transparent);
+  pointer-events: none;
+}
+
+.bh__dot--capture {
+  width: 100%;
+  height: 100%;
+  background: none;
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--coral) 70%, transparent);
+  border-radius: 0;
+}
+
+/* ── Promotion picker ─────────────────────────────────────────────────────── */
+
+.bh__promo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  border-radius: 6px;
+  z-index: 5;
+}
+
+.bh__promo-card {
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-lift);
+  padding: var(--sp-4);
+  text-align: center;
+}
+
+.bh__promo-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--serif);
+  color: var(--paper);
+}
+
+.bh__promo-options {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.bh__promo-btn {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-chip);
+  cursor: pointer;
+}
+
+.bh__promo-btn:hover {
+  border-color: var(--brass);
+}
+
+.bh__promo-cancel {
+  margin-top: var(--sp-3);
+  background: none;
+  border: none;
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Pockets ──────────────────────────────────────────────────────────────── */
+
+.bh__pocket {
+  display: flex;
+  gap: 4px;
+}
+
+.bh__pocket-slot {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+  cursor: pointer;
+  transition:
+    transform 90ms var(--ease),
+    border-color 120ms ease;
+}
+
+.bh__pocket-slot:disabled {
+  cursor: default;
+}
+
+.bh__pocket-slot--empty {
+  opacity: 0.35;
+}
+
+.bh__pocket-slot--clickable:hover:not(:disabled) {
+  border-color: var(--brass);
+  transform: translateY(-1px);
+}
+
+.bh__pocket-slot--selected {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 45%, transparent);
+}
+
+.bh__pocket-count {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--brass);
+  color: #221803;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .bh__boards {
+    flex-direction: column;
+  }
+
+  .bh__panel--primary,
+  .bh__panel--secondary {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .bh__pocket-slot {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh__flash,
+  .bh__piece--pop,
+  .bh__square--check {
+    animation: none;
+  }
+}
