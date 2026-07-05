@@ -1,0 +1,24 @@
+{
+  "name": "parlour",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b packages/shared packages/games packages/server packages/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "npm run dev --workspace @parlour/server & npm run dev --workspace @parlour/web & wait",
+    "build": "npm run build --workspace @parlour/web",
+    "start": "npm run build && node --import tsx packages/server/src/main.ts",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.53.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}
