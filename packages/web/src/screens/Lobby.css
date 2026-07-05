@@ -36,6 +36,7 @@
 }
 
 .gcard {
+  --accent: var(--brass);
   background: var(--ink-2);
   border: 1px solid var(--hair);
   border-radius: var(--r-card);
@@ -44,28 +45,26 @@
   flex-direction: column;
   transition:
     transform 120ms var(--ease),
-    border-color 120ms ease;
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .gcard:hover {
   transform: translateY(-2px);
-  border-color: var(--hair-strong);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--hair));
+  box-shadow:
+    var(--shadow-2),
+    0 12px 30px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .gcard--open {
-  border-color: color-mix(in srgb, var(--brass) 45%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .gcard__face {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    'icon name'
-    'icon tag'
-    'foot foot';
-  gap: 2px var(--sp-3);
-  align-items: center;
-  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -73,28 +72,60 @@
   color: inherit;
 }
 
-.gcard__icon {
-  grid-area: icon;
-  align-self: start;
-  padding-top: 2px;
+/* Cover art — a cover-cropped riso poster, never stretched, with the game's
+   candy hue as the hairline under it. A little wax-seal icon sits on the art. */
+.gcard__thumb {
+  position: relative;
+  display: block;
+  line-height: 0;
+  border-radius: 13px 15px 0 0;
+  overflow: hidden;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--ink-3));
+}
+
+.gcard__art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.gcard__seal {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-2);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 76%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--hair-strong));
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(2px);
+}
+
+.gcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4);
 }
 
 .gcard__name {
-  grid-area: name;
   font-family: var(--serif);
   font-size: 1.15rem;
   font-weight: 600;
 }
 
 .gcard__tag {
-  grid-area: tag;
   color: var(--paper-dim);
   font-size: 0.85rem;
   line-height: 1.35;
 }
 
 .gcard__foot {
-  grid-area: foot;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -105,19 +136,26 @@
   color: var(--paper-dim);
 }
 
+/* "none yet" stays quiet paper-dim; amber is reserved for live tables. */
 .gcard__open {
+  color: var(--paper-dim);
+}
+
+.gcard__open.is-live {
   color: var(--brass);
+  font-weight: 600;
 }
 
 .gcard__set {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--sp-3);
   padding: 0 var(--sp-4) var(--sp-4);
 }
 
-.gcard__set .btn {
-  margin-left: auto;
+.gcard__set .seg {
+  align-self: center;
 }
 
 /* Segmented control */
@@ -199,8 +237,17 @@
   font-size: 1.1rem;
   padding: var(--sp-6);
   text-align: center;
-  border: 1px dashed var(--hair);
+  border: 1px dashed color-mix(in srgb, var(--grape) 35%, var(--hair));
   border-radius: var(--r-panel);
+}
+
+.lobby__empty::before {
+  content: '✦';
+  display: block;
+  color: var(--grape);
+  font-size: 1.35rem;
+  font-style: normal;
+  margin-bottom: var(--sp-2);
 }
 
 /* Door code */

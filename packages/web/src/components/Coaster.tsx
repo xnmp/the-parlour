@@ -77,9 +77,14 @@ interface CoasterProps {
 
 export function Coaster({ name, size = 32, className }: CoasterProps) {
   const h = hashString(name || '⁂');
+  // Unsigned shifts (`>>>`): `hashString` returns a full 32-bit unsigned int,
+  // so a plain signed `>>` turned any hash with the high bit set negative —
+  // `negative % INKS.length` is negative, indexing off the end to `undefined`,
+  // which dropped the motif's stroke entirely (the "empty ring" bug). `>>>`
+  // keeps the value non-negative so every name gets a real motif + colour.
   const motif = MOTIFS[h % MOTIFS.length]!;
-  const color = INKS[(h >> 3) % INKS.length]!;
-  const rot = ((h >> 6) % 7) - 3; // -3°..+3°, hand-set feel
+  const color = INKS[(h >>> 3) % INKS.length]!;
+  const rot = ((h >>> 6) % 7) - 3; // -3°..+3°, hand-set feel
   return (
     <svg
       className={className}
@@ -90,7 +95,15 @@ export function Coaster({ name, size = 32, className }: CoasterProps) {
       aria-label={`${name} coaster`}
       style={{ display: 'block', flex: 'none' }}
     >
-      <circle cx="24" cy="24" r="22" fill="var(--ink-3)" stroke="var(--hair-strong)" />
+      {/* Disc carries a faint wash of the motif's own hue so each coaster
+          reads as colourful, not a grey token. */}
+      <circle
+        cx="24"
+        cy="24"
+        r="22"
+        stroke="var(--hair-strong)"
+        style={{ fill: `color-mix(in srgb, ${color} 16%, var(--ink-3))` }}
+      />
       <g transform={`rotate(${rot} 24 24)`}>{motifPaint(motif, color)}</g>
     </svg>
   );

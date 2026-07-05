@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ChatMessage, LobbyDetail, LobbyMember } from '@parlour/shared';
+import { gameAccent } from '../components/accents';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Chat } from '../components/Chat';
@@ -159,7 +160,7 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
           </div>
         </div>
         <div className="room-bar__actions">
-          <Badge tone={lobby.visibility === 'public' ? 'teal' : 'neutral'}>
+          <Badge tone={lobby.visibility === 'public' ? 'teal' : 'grape'}>
             {lobby.visibility === 'public' ? 'open door' : 'private'}
           </Badge>
           <Button variant="quiet" onClick={() => connection.send({ type: 'leaveLobby' })}>
@@ -179,10 +180,15 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
               {/* BUGFIX: the finished match stays on the table under the
                   banner, instead of being unmounted the instant it ends. */}
               {result && gameUI}
-              <div className="stage">
+              <div className="stage" style={{ '--accent': gameAccent(lobby.gameId) } as CSSProperties}>
               {result && <ResultBanner result={result} you={you} />}
               <div className="stage__hero">
-                <GameIcon gameId={lobby.gameId} size={64} />
+                <img
+                  className="stage__art"
+                  src={`/art/${lobby.gameId}.png`}
+                  alt=""
+                  decoding="async"
+                />
                 <h2 className="stage__name">{meta.name}</h2>
                 <p className="stage__tag">{meta.tagline}</p>
               </div>

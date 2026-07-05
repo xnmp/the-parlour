@@ -16,6 +16,7 @@ export function Header({ status, action }: HeaderProps) {
       <div className="app-header__brand">
         <Mark size={26} />
         <span className="app-header__word">The Parlour</span>
+        <span className="app-header__confetti" aria-hidden="true" />
       </div>
       <div className="app-header__right">
         {action}

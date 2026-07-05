@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import './Badge.css';
 
-type Tone = 'neutral' | 'brass' | 'teal' | 'coral';
+type Tone = 'neutral' | 'brass' | 'teal' | 'coral' | 'cobalt' | 'grape';
 
 interface BadgeProps {
   tone?: Tone;

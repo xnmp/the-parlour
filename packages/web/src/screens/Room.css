@@ -179,7 +179,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+}
+
+/* The game's poster, laid large on the felt — framed, never stretched. */
+.stage__art {
+  width: min(220px, 62%);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--hair-strong));
+  box-shadow:
+    var(--shadow-lift),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 34px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .stage__name {

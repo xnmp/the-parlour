@@ -33,6 +33,15 @@ export function Landing({ initialName, onEnter }: LandingProps) {
         <p className="landing__subtitle">eleven tables, open all night.</p>
       </div>
 
+      <figure className="landing__marquee">
+        <img
+          className="landing__marquee-img"
+          src="/art/hero.png"
+          alt=""
+          decoding="async"
+        />
+      </figure>
+
       <form
         className="landing__card"
         onSubmit={(e) => {

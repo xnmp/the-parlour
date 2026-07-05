@@ -25,3 +25,9 @@
 .badge--coral {
   color: var(--coral);
 }
+.badge--cobalt {
+  color: var(--cobalt);
+}
+.badge--grape {
+  color: var(--grape);
+}

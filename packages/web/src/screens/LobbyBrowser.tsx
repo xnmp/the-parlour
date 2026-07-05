@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { GameId, LobbySummary, LobbyVisibility } from '@parlour/shared';
+import { gameAccent } from '../components/accents';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { GameIcon } from '../components/GameIcon';
@@ -44,7 +45,11 @@ export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
           const open = openCount(lobbies, id);
           const isSel = selected === id;
           return (
-            <div key={id} className={`gcard ${isSel ? 'gcard--open' : ''}`}>
+            <div
+              key={id}
+              className={`gcard ${isSel ? 'gcard--open' : ''}`}
+              style={{ '--accent': gameAccent(id) } as CSSProperties}
+            >
               <button
                 type="button"
                 className="gcard__face"
@@ -52,15 +57,26 @@ export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
                 aria-expanded={isSel}
                 onClick={() => setSelected(isSel ? null : id)}
               >
-                <span className="gcard__icon">
-                  <GameIcon gameId={id} size={44} />
+                <span className="gcard__thumb">
+                  <img
+                    className="gcard__art"
+                    src={`/art/${id}.png`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="gcard__seal" aria-hidden="true">
+                    <GameIcon gameId={id} size={24} />
+                  </span>
                 </span>
-                <span className="gcard__name">{meta.name}</span>
-                <span className="gcard__tag">{meta.tagline}</span>
-                <span className="gcard__foot">
-                  <span className="oldstyle">{playerRange(meta)} players</span>
-                  <span className="gcard__open oldstyle">
-                    {open > 0 ? `${open} open` : 'none yet'}
+                <span className="gcard__body">
+                  <span className="gcard__name">{meta.name}</span>
+                  <span className="gcard__tag">{meta.tagline}</span>
+                  <span className="gcard__foot">
+                    <span className="oldstyle">{playerRange(meta)} players</span>
+                    <span className={`gcard__open oldstyle ${open > 0 ? 'is-live' : ''}`}>
+                      {open > 0 ? `${open} open` : 'none yet'}
+                    </span>
                   </span>
                 </span>
               </button>

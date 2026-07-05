@@ -4,8 +4,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-6);
-  padding: var(--sp-7) var(--sp-4);
+  gap: var(--sp-5);
+  padding: var(--sp-5) var(--sp-4);
   text-align: center;
 }
 
@@ -17,14 +17,36 @@
 }
 
 .landing__mark {
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--sp-1);
 }
 
 .landing__title {
-  font-size: clamp(3rem, 11vw, 6rem);
+  font-size: clamp(2.6rem, 9vw, 4.6rem);
   letter-spacing: -0.02em;
   line-height: 0.95;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* The house marquee: the wide hero art, framed like a lit poster above the
+   name card. Cover-fit so it is never stretched; hair border + soft lift. */
+.landing__marquee {
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+  line-height: 0;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.landing__marquee-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1584 / 672;
+  object-fit: cover;
 }
 
 .landing__subtitle {
