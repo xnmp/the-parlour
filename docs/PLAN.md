@@ -16,7 +16,7 @@ multiplayer (multiple browser contexts).
 ## Phases
 
 1. ✅ Contracts + specs (docs/SPEC-*.md, docs/games/*.md).
-2. ⏳ Wave 1 (parallel agents): server, web shell, 8 engines,
+2. ✅ Wave 1 (parallel agents): server, web shell, 8 engines,
    drawasaurus research (real scoring/timers per user request).
 3. Drawasaurus spec update from research → drawasaurus engine agent.
 4. Integration checkpoint: typecheck + all unit tests, fix seams inline.
@@ -39,3 +39,9 @@ multiplayer (multiple browser contexts).
 - chess.js for chess + bughouse boards; chess4 and tetris fully custom.
 - Identity: "The Parlour" — late-night members' club, letterpress/speakeasy,
   hand-written CSS, no UI libs. Microcopy in-voice everywhere.
+
+## Status: SHIPPED (2026-07-06)
+
+All phases complete. 665 unit tests, 12 e2e specs (lobby + all 11 games,
+real multiplayer, two consecutive full-suite green runs against the
+production build). `bun start` → :8090.
