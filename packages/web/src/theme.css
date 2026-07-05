@@ -1,18 +1,24 @@
 /* The Parlour — visual foundation.
-   Letterpress poster meets cozy speakeasy: warm ink, brass, oldstyle numerals. */
+   Night carnival at a members' club: deep plum night, candy accents,
+   letterpress craft. Fun first, but never sloppy. */
 
 :root {
-  /* Palette */
-  --ink: #16130f;
-  --ink-2: #211c15;
-  --ink-3: #2d2619;
-  --paper: #f2e8d5;
-  --paper-dim: #b3a488;
-  --brass: #d9a441;
-  --brass-deep: #a9781f;
-  --coral: #e2634f;
-  --teal: #3e8f83;
-  --felt: #2c5545;
+  /* Palette — plum night + candy set */
+  --ink: #1a1226;
+  --ink-2: #251a36;
+  --ink-3: #322447;
+  --paper: #f7eedd;
+  --paper-dim: #bfae9e;
+  --brass: #ffb938;
+  --brass-deep: #d18f14;
+  --coral: #ff5d73;
+  --teal: #3ecfa2;
+  --felt: #2e6b4f;
+  /* Extra candy hues — per-game accents, confetti, charts */
+  --cobalt: #5b8cff;
+  --grape: #b07ef2;
+  --lemon: #ffe066;
+  --tangerine: #ff9f43;
 
   /* Type */
   --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
@@ -37,15 +43,15 @@
 
   /* Elevation */
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 6px 22px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(242, 232, 213, 0.04) inset;
+  --shadow-2: 0 6px 22px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(247, 238, 221, 0.04) inset;
   --shadow-lift: 0 10px 30px rgba(0, 0, 0, 0.5);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
   --fade: 120ms;
 
-  --hair: rgba(242, 232, 213, 0.1);
-  --hair-strong: rgba(242, 232, 213, 0.16);
+  --hair: rgba(247, 238, 221, 0.1);
+  --hair-strong: rgba(247, 238, 221, 0.16);
 }
 
 *,

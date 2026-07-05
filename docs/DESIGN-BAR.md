@@ -1,5 +1,26 @@
 # The design bar — "AAA polish" checklist
 
+## Direction update (user feedback): FUN first
+
+The user found the speakeasy scheme too subdued. The identity is now
+**night carnival at a members' club** — same craft, far more color:
+
+- Palette: deep plum night (`--ink` family), warm cream paper, and a
+  CANDY accent set: brass `#ffb938`, coral `#ff5d73`, teal `#3ecfa2`,
+  cobalt `#5b8cff`, grape `#b07ef2`, lemon `#ffe066`, tangerine `#ff9f43`
+  (all tokens in theme.css). Use MORE color, not less: every game gets an
+  accent hue; empty states get a wink of color; hovers glow.
+- Generated illustrations (nanobanana, in `packages/web/public/art/`):
+  `<gameId>.png` — one per game, cohesive riso/vintage-box style — plus
+  `hero.png` (wide). Game cards in the lobby browser show their art;
+  the landing page shows the hero; room lobby stage shows the game's art
+  large. Images get `border-radius: var(--r-card)` and a 1px hair border;
+  never stretch (object-fit: cover).
+- Keep: letterpress type, uneven radii, oldstyle numerals, in-voice copy,
+  a11y contrast (4.5:1 for text — candy hues are for surfaces/accents,
+  check contrast when used as text).
+- Sweep every game UI's hardcoded hexes onto the new tokens.
+
 Every screen and every game UI is held to this. "Works" is table stakes;
 it must feel *finished* — the way a shipped game feels. Judged on
 screenshots, not intentions.

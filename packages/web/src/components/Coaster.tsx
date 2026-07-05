@@ -9,7 +9,7 @@ import { hashString } from '../lib/hash';
 const MOTIFS = ['ring', 'diamond', 'scallop', 'star', 'moon', 'key'] as const;
 type Motif = (typeof MOTIFS)[number];
 
-const INKS = ['#d9a441', '#e2634f', '#3e8f83', '#b5788f', '#8f9a5b', '#6f8fa8'] as const;
+const INKS = ['#ffb938', '#ff5d73', '#3ecfa2', '#5b8cff', '#b07ef2', '#ff9f43'] as const;
 
 function motifPaint(motif: Motif, color: string): ReactElement {
   switch (motif) {

@@ -3,7 +3,7 @@
  * gravity + flutter, self-cleaning. No dependencies, no assets.
  */
 
-const COLORS = ['#d9a441', '#e2634f', '#3e8f83', '#f2e8d5', '#a9781f'];
+const COLORS = ['#ffb938', '#ff5d73', '#3ecfa2', '#5b8cff', '#b07ef2', '#ffe066'];
 
 interface Flake {
   x: number;
