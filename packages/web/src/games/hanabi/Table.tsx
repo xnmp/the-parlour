@@ -80,7 +80,7 @@ interface DiscardPileProps {
 export function DiscardPile({ groups, expanded, onToggle }: DiscardPileProps) {
   const total = groups.reduce((sum, g) => sum + g.cards.length, 0);
   return (
-    <div className="hb-discard" data-testid="hanabi-discard">
+    <div className="hb-discard" data-testid="hanabi-discard-pile">
       <span className="hb-discard__label">Discard ({total})</span>
       <div className="hb-discard__groups">
         {groups.map((g) => (

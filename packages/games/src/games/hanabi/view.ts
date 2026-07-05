@@ -52,7 +52,11 @@ export function buildView(state: State, viewer: PlayerId | null): View {
 }
 
 export function computeStatus(state: State): GameStatus {
-  if (!state.ended) return { phase: 'active' };
+  // The gap between `ended` and `finished` is the curtain call: the game is
+  // over (view.ended is true, the end screen is up on every page) but the
+  // shell must not tear the match down until a player acknowledges with the
+  // 'finish' action — otherwise the end screen only exists for one render.
+  if (!state.ended || !state.finished) return { phase: 'active' };
   const score = state.finalScore ?? 0;
   const winners = score > 0 ? state.players.map((p) => p.id) : [];
   return { phase: 'ended', winners, summary: state.summary ?? '' };

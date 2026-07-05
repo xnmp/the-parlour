@@ -1,6 +1,6 @@
 import { IllegalActionError } from '@parlour/shared';
 import type { EngineCtx, GameEngine, GamePlayer, GameStatus, PlayerId } from '@parlour/shared';
-import { applyClue, applyDiscard, applyPlay } from './rules.js';
+import { applyClue, applyDiscard, applyFinish, applyPlay } from './rules.js';
 import { createInitialState } from './setup.js';
 import type { Action, State, View } from './types.js';
 import { buildView, computeStatus } from './view.js';
@@ -42,6 +42,8 @@ export const engine: GameEngine<State, Action, View> = {
         return applyPlay(state, player, action);
       case 'discard':
         return applyDiscard(state, player, action);
+      case 'finish':
+        return applyFinish(state, player);
       default: {
         const unexpected: never = action;
         throw new IllegalActionError(

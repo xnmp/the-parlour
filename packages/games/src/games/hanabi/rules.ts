@@ -204,6 +204,25 @@ export function applyPlay(
   return advanceTurn(nextState, events);
 }
 
+/**
+ * Post-game acknowledgment: any seated player brings the curtain down on an
+ * ended game, letting `status()` finally report 'ended' so the shell can tear
+ * the match down. Idempotent — two players acknowledging at once is the same
+ * request twice, not an error.
+ */
+export function applyFinish(state: State, playerId: PlayerId): { state: State; events: GameEvent[] } {
+  if (!state.players.some((p) => p.id === playerId)) {
+    throw new IllegalActionError('not a seated player');
+  }
+  if (!state.ended) {
+    throw new IllegalActionError('the show is still on');
+  }
+  if (state.finished) {
+    return { state, events: [] };
+  }
+  return { state: { ...state, finished: true }, events: [] };
+}
+
 export function applyDiscard(
   state: State,
   playerId: PlayerId,

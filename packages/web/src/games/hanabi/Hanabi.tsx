@@ -211,7 +211,9 @@ export default function Hanabi(raw: GameUIProps) {
         )}
       </div>
 
-      {view.ended && <EndScreen view={view} />}
+      {view.ended && (
+        <EndScreen view={view} onFinish={view.you !== null ? () => send({ type: 'finish' }) : null} />
+      )}
 
       {!view.ended && (
         <div className="hb-hands-row hb-hands-row--others">

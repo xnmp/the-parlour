@@ -1,8 +1,20 @@
+import { useEffect, useRef } from 'react';
 import type { View } from '@parlour/games/hanabi/engine.js';
 import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
 import { Coaster } from '../../components/Coaster';
 import { CardFace } from './Card';
 import { COLOR_LABEL, isOtherCard, knowledgeSummary } from './logic';
+
+/**
+ * How long the curtain call lingers before this client acknowledges the end
+ * on the table's behalf. The engine keeps the match alive until some player
+ * sends 'finish' (packages/games/src/games/hanabi/rules.ts) so the end
+ * screen survives longer than one render — this timer is the safety net
+ * that keeps an unattended table from lingering forever. The button is the
+ * deliberate path.
+ */
+const AUTO_FINISH_MS = 15_000;
 
 // Mirrors the engine's own six score bands (packages/games/src/games/hanabi/narration.ts)
 // exactly, so this badge never contradicts the authoritative `view.summary` sentence below it.
@@ -24,11 +36,24 @@ function bandWord(score: number): string {
 
 interface EndScreenProps {
   view: View;
+  /** Sends the 'finish' acknowledgment; null when the viewer is a spectator. */
+  onFinish: (() => void) | null;
 }
 
 /** Curtain call: final score and band, then every hand laid out. */
-export function EndScreen({ view }: EndScreenProps) {
+export function EndScreen({ view, onFinish }: EndScreenProps) {
   const score = view.score;
+
+  // Read through a ref so the timer is armed exactly once on mount and a new
+  // callback identity from the parent (an inline closure) never restarts it —
+  // same pattern as Table.tsx's FireworkOverlay.
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
+  useEffect(() => {
+    const t = setTimeout(() => onFinishRef.current?.(), AUTO_FINISH_MS);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <div className="hb-end" data-testid="hanabi-result" role="status" aria-live="polite">
       <div className="hb-end__headline">
@@ -37,6 +62,13 @@ export function EndScreen({ view }: EndScreenProps) {
       </div>
       <div className="hb-end__score oldstyle">{score}</div>
       <p className="hb-end__summary">{view.summary}</p>
+      {onFinish && (
+        <div className="hb-end__actions">
+          <Button variant="brass" data-testid="hanabi-finish" onClick={onFinish}>
+            Bring the curtain down
+          </Button>
+        </div>
+      )}
 
       <div className="hb-end__hands">
         {view.hands.map((hand) => {

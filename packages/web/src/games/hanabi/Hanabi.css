@@ -936,6 +936,10 @@
   color: var(--paper-dim);
 }
 
+.hb-end__actions {
+  margin-top: var(--sp-3);
+}
+
 .hb-end__hands {
   display: flex;
   flex-wrap: wrap;

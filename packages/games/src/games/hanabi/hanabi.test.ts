@@ -66,6 +66,7 @@ function fixture(opts: {
     endReason: null,
     finalScore: null,
     summary: null,
+    finished: false,
   };
 }
 
@@ -414,7 +415,12 @@ describe('hanabi: ending and scoring', () => {
     expect(result.state.ended).toBe(true);
     expect(result.state.finalScore).toBe(0);
 
-    const status = engine.status(result.state);
+    // Curtain call: the game is over but status stays active until a player
+    // acknowledges with 'finish', so the end screen isn't torn down instantly.
+    expect(engine.status(result.state).phase).toBe('active');
+    const finished = engine.applyAction(result.state, 'p1', { type: 'finish' }, ctx);
+
+    const status = engine.status(finished.state);
     expect(status.phase).toBe('ended');
     if (status.phase === 'ended') {
       expect(status.winners).toEqual([]);
@@ -442,7 +448,10 @@ describe('hanabi: ending and scoring', () => {
     expect(result.state.ended).toBe(true);
     expect(result.state.finalScore).toBe(25);
 
-    const status = engine.status(result.state);
+    expect(engine.status(result.state).phase).toBe('active'); // curtain call
+    const finished = engine.applyAction(result.state, 'p0', { type: 'finish' }, ctx);
+
+    const status = engine.status(finished.state);
     expect(status.phase).toBe('ended');
     if (status.phase === 'ended') {
       expect(status.winners.sort()).toEqual(['p0', 'p1']);
@@ -491,11 +500,57 @@ describe('hanabi: ending and scoring', () => {
     // red=1, yellow=1, green=1, blue=0, white=1 => 4
     expect(state.finalScore).toBe(4);
 
+    expect(engine.status(state).phase).toBe('active'); // curtain call
+    state = engine.applyAction(state, 'p2', { type: 'finish' }, ctx).state;
+
     const status = engine.status(state);
     expect(status.phase).toBe('ended');
     if (status.phase === 'ended') {
       expect(status.winners.sort()).toEqual(['p0', 'p1', 'p2']);
     }
+  });
+
+  it("'finish' is rejected while the show is still on, works for any seated player once ended, and is idempotent", () => {
+    const live = fixture({
+      playerIds: ['p0', 'p1'],
+      hands: { p0: [hc('green', 3)], p1: [hc('blue', 1)] },
+      fuseTokens: 1,
+    });
+
+    // Still running: finish is an illegal action, and outsiders can never finish.
+    expect(() => engine.applyAction(live, 'p0', { type: 'finish' }, ctx)).toThrow(IllegalActionError);
+
+    // p0 misplays the third fuse; the game ends but the curtain stays up.
+    const ended = engine.applyAction(live, 'p0', { type: 'play', index: 0 }, ctx).state;
+    expect(ended.ended).toBe(true);
+    expect(engine.status(ended).phase).toBe('active');
+    expect(() => engine.applyAction(ended, 'ghost', { type: 'finish' }, ctx)).toThrow(IllegalActionError);
+
+    // Any seated player may acknowledge — not just the current one.
+    const first = engine.applyAction(ended, 'p1', { type: 'finish' }, ctx);
+    expect(engine.status(first.state).phase).toBe('ended');
+
+    // A second acknowledgment (two players clicking at once) is a no-op, not an error.
+    const second = engine.applyAction(first.state, 'p0', { type: 'finish' }, ctx);
+    expect(second.state).toEqual(first.state);
+    expect(second.events ?? []).toEqual([]);
+    expect(engine.status(second.state).phase).toBe('ended');
+  });
+
+  it("regular actions stay illegal during the curtain call (ended but not finished)", () => {
+    const state = fixture({
+      playerIds: ['p0', 'p1'],
+      hands: { p0: [hc('green', 3)], p1: [hc('blue', 1)] },
+      fuseTokens: 1,
+    });
+    const ended = engine.applyAction(state, 'p0', { type: 'play', index: 0 }, ctx).state;
+    expect(engine.status(ended).phase).toBe('active');
+
+    expect(() => engine.applyAction(ended, 'p1', { type: 'play', index: 0 }, ctx)).toThrow(IllegalActionError);
+    expect(() => engine.applyAction(ended, 'p1', { type: 'discard', index: 0 }, ctx)).toThrow(IllegalActionError);
+    expect(() =>
+      engine.applyAction(ended, 'p1', { type: 'clue', target: 'p0', clue: { kind: 'rank', rank: 3 } }, ctx),
+    ).toThrow(IllegalActionError);
   });
 });
 

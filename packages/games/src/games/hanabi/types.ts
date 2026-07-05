@@ -34,7 +34,15 @@ export type Clue = { kind: 'color'; color: Color } | { kind: 'rank'; rank: Rank 
 export type Action =
   | { type: 'clue'; target: PlayerId; clue: Clue }
   | { type: 'play'; index: number }
-  | { type: 'discard'; index: number };
+  | { type: 'discard'; index: number }
+  /**
+   * Post-game acknowledgment: brings the curtain down on an `ended` game.
+   * Until some seated player sends it, `status()` stays 'active' so the shell
+   * keeps the match mounted and everyone can study the curtain-call screen
+   * (final hands, score band) instead of it being unmounted on the very next
+   * server message.
+   */
+  | { type: 'finish' };
 
 export type EndReason = 'fuses' | 'perfect' | 'deck';
 
@@ -68,6 +76,13 @@ export interface State {
   finalScore: number | null;
   /** Parlour-voice narration of the outcome, set once `ended`. */
   summary: string | null;
+  /**
+   * True once a player has acknowledged the ended game (the 'finish' action).
+   * `status()` only reports 'ended' — letting the shell tear the match down —
+   * when both `ended` and `finished` are set; the gap in between is the
+   * curtain call, where the end screen stays up.
+   */
+  finished: boolean;
 }
 
 // -- view --------------------------------------------------------------
