@@ -47,5 +47,6 @@ export function createInitialState(players: readonly GamePlayer[], ctx: EngineCt
     scores: null,
     winners: null,
     summary: null,
+    endedLingerUntil: null,
   };
 }

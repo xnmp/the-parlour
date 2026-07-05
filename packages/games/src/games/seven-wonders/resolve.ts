@@ -27,6 +27,16 @@ import type { Pick, PlayLog, State } from './types.js';
 
 const ROMAN = ['', 'I', 'II', 'III'];
 
+/**
+ * How long the final scorecard (phase 'ended') stays on screen before
+ * `status()` reports the match over. Without this linger the shell tears the
+ * game UI down on the same frame the scorecard first renders, so the Age III
+ * military interlude and the parchment tally would never be seen. Sized for
+ * the scorecard's ~4s staggered count-up plus reading time (same pattern as
+ * drawasaurus's ENDED_LINGER_MS).
+ */
+export const ENDED_LINGER_MS = 12_000;
+
 export function passDirection(age: number): 'left' | 'right' {
   return age === 2 ? 'right' : 'left';
 }
@@ -340,6 +350,7 @@ export function advance(state: State, ctx: EngineCtx): GameEvent[] {
   state.winners = winners;
   state.summary = summary;
   state.phase = 'ended';
+  state.endedLingerUntil = ctx.now + ENDED_LINGER_MS;
   state.log.push({ kind: 'end', winners, summary });
   events.push({ type: 'chat', text: `⁂ ${summary}.` });
   return events;

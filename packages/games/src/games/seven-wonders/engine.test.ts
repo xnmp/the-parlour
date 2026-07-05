@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { IllegalActionError } from '@parlour/shared';
+import { createRng, IllegalActionError } from '@parlour/shared';
 import { engine } from './engine.js';
+import { ENDED_LINGER_MS } from './resolve.js';
 import { discard0, fixture, makeCtx, makePlayers, resolvePicks } from './testkit.js';
 import type { Action, State } from './types.js';
 import type { WonderId } from './wonders.js';
@@ -389,6 +390,35 @@ describe('view redaction', () => {
   });
 });
 
+// ── Ended-screen linger ─────────────────────────────────────────────────────
+
+describe('ended-screen linger', () => {
+  it("keeps status 'active' after final scoring until a tick past the window", () => {
+    const s = fixture({
+      age: 3,
+      turn: 6,
+      hands: [['Lumber Yard', 'Ore Vein'], ['Stone Pit', 'Clay Pool'], ['Loom', 'Press']],
+    });
+    const { state } = resolvePicks(s, [discard0, discard0, discard0]); // ctx.now = 0
+
+    // The game is over internally, but the shell must not be told yet.
+    expect(state.phase).toBe('ended');
+    expect(state.scores).not.toBeNull();
+    expect(engine.status(state)).toEqual({ phase: 'active' });
+
+    // Ticks inside the window change nothing.
+    expect(engine.tick!(state, { now: ENDED_LINGER_MS - 1, rng: createRng(1) })).toBeNull();
+    expect(engine.status(state)).toEqual({ phase: 'active' });
+
+    // A tick past the window flips the reported status to ended.
+    const flipped = engine.tick!(state, { now: ENDED_LINGER_MS + 1, rng: createRng(1) });
+    expect(flipped).not.toBeNull();
+    const status = engine.status(flipped!.state);
+    expect(status.phase).toBe('ended');
+    expect(status.phase === 'ended' && status.summary).toContain('share the greatest civilization');
+  });
+});
+
 // ── Full scripted game ──────────────────────────────────────────────────────
 
 function choose(state: State, seat: number): Action {
@@ -404,7 +434,7 @@ function autoPlay(seed: number, n: number): State {
   const ctx = makeCtx(seed);
   let state = engine.init(makePlayers(n), ctx);
   let guard = 0;
-  while (engine.status(state).phase !== 'ended' && guard++ < 2000) {
+  while (state.phase !== 'ended' && guard++ < 2000) {
     if (state.phase === 'pick') {
       for (let i = 0; i < n; i++) {
         if (state.picks[i] === null) {
@@ -418,7 +448,9 @@ function autoPlay(seed: number, n: number): State {
       state = engine.applyAction(state, state.players[seat]!.id, { type: 'discardBuild', discardIndex: idx }, ctx).state;
     }
   }
-  return state;
+  // Complete the ended-screen linger: a tick past the window flips status().
+  const flipped = engine.tick!(state, { now: ENDED_LINGER_MS + 1, rng: ctx.rng });
+  return flipped ? flipped.state : state;
 }
 
 describe('full scripted 3-player game', () => {

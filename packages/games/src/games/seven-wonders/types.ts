@@ -123,6 +123,13 @@ export interface State {
   scores: ScoreBreakdown[] | null;
   winners: PlayerId[] | null;
   summary: string | null;
+  /**
+   * ms-epoch until which the ended screen lingers. While set (with phase
+   * 'ended'), `status()` still reports 'active' so the shell doesn't tear the
+   * game UI down before anyone sees the final scorecard — the same pattern as
+   * drawasaurus's podium linger. `tick()` nulls it once the window passes.
+   */
+  endedLingerUntil: number | null;
 }
 
 // ── View (redacted, per-viewer) ────────────────────────────────────────────

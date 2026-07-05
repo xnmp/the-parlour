@@ -25,7 +25,8 @@ export type {
 
 /**
  * 7 Wonders — base game, wonder side A, 3–7 players. Player-driven simultaneous
- * turns (no tick). Picks are validated at submit time and throw
+ * turns; the only time-driven behavior is the ended-screen linger, whose
+ * expiry `tick()` watches for. Picks are validated at submit time and throw
  * IllegalActionError, so simultaneous resolution can never fail.
  */
 export const engine: GameEngine<State, Action, View> = {
@@ -36,6 +37,7 @@ export const engine: GameEngine<State, Action, View> = {
     minPlayers: 3,
     maxPlayers: 7,
     supportsSpectators: true,
+    tickIntervalMs: 1000,
   },
 
   init(players: GamePlayer[], ctx: EngineCtx): State {
@@ -67,12 +69,26 @@ export const engine: GameEngine<State, Action, View> = {
     }
   },
 
+  /** The ended-screen linger is the engine's only time-driven transition. */
+  tick(state: State, ctx: EngineCtx) {
+    if (state.phase !== 'ended' || state.endedLingerUntil === null) return null;
+    if (ctx.now < state.endedLingerUntil) return null;
+    const next: State = structuredClone(state);
+    next.endedLingerUntil = null;
+    return { state: next, events: [] };
+  },
+
   view(state: State, viewer: PlayerId | null): View {
     return buildView(state, viewer);
   },
 
+  /**
+   * While the ended linger window is still set the match stays 'active' —
+   * reporting 'ended' makes the shell tear the game UI down on the very frame
+   * the scorecard first renders (see State.endedLingerUntil).
+   */
   status(state: State): GameStatus {
-    if (state.phase === 'ended') {
+    if (state.phase === 'ended' && state.endedLingerUntil === null) {
       return { phase: 'ended', winners: state.winners ?? [], summary: state.summary ?? '' };
     }
     return { phase: 'active' };

@@ -60,6 +60,7 @@ export function fixture(opts: FixtureOpts = {}): State {
     scores: null,
     winners: null,
     summary: null,
+    endedLingerUntil: null,
   };
 }
 
