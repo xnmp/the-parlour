@@ -1,7 +1,7 @@
 import { IllegalActionError, type ActionResult, type EngineCtx, type GameEvent, type PlayerId } from '@parlour/shared';
-import { NIGHT_MS, emptyNight } from './types.js';
+import { ENDED_REVEAL_MS, NIGHT_MS, emptyNight } from './types.js';
 import type { State } from './types.js';
-import { isAlive, livingIds, roleOf } from './selectors.js';
+import { isAlive, livingIds, nameOf, roleOf } from './selectors.js';
 import { announce } from './narration.js';
 import { checkWinner } from './win.js';
 
@@ -55,7 +55,7 @@ export function resolveDay(state: State, ctx: EngineCtx): ActionResult<State> {
   const alive = lynched !== null ? { ...state.alive, [lynched]: false } : state.alive;
   const lynchText =
     lynched !== null
-      ? `${lynched} is lynched by the village. They were a ${roleOf(state, lynched)}.`
+      ? `${nameOf(state, lynched)} is lynched by the village. They were a ${roleOf(state, lynched)}.`
       : 'The village cannot agree. No one is lynched.';
 
   const events: GameEvent[] = [];
@@ -66,7 +66,8 @@ export function resolveDay(state: State, ctx: EngineCtx): ActionResult<State> {
 
   const winner = checkWinner(next);
   if (winner !== null) {
-    next = { ...next, phase: 'ended', winner };
+    // deadline now bounds the reveal window; tick finalizes when it passes.
+    next = { ...next, phase: 'ended', winner, deadline: ctx.now + ENDED_REVEAL_MS };
     const winText =
       winner === 'wolves'
         ? 'The werewolves have overrun the village. Wolves win.'

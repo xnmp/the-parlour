@@ -34,13 +34,18 @@ export const engine: GameEngine<State, Action, View> = {
   init(players: GamePlayer[], ctx: EngineCtx): State {
     const ids = players.map((p) => p.id);
     const roles = assignRoles(ids, ctx.rng);
+    const names: Record<PlayerId, string> = {};
     const alive: Record<PlayerId, boolean> = {};
-    for (const id of ids) alive[id] = true;
+    for (const p of players) {
+      names[p.id] = p.name;
+      alive[p.id] = true;
+    }
 
     const log: LogEntry[] = [{ round: 1, text: 'Night falls. The village sleeps.', ts: ctx.now }];
 
     return {
       roles,
+      names,
       alive,
       phase: 'night',
       round: 1,
@@ -50,6 +55,7 @@ export const engine: GameEngine<State, Action, View> = {
       seerFindings: {},
       log,
       winner: null,
+      finalized: false,
     };
   },
   applyAction(state: State, player: PlayerId, action: Action, ctx: EngineCtx) {
@@ -67,8 +73,13 @@ export const engine: GameEngine<State, Action, View> = {
     }
   },
   tick(state: State, ctx: EngineCtx) {
-    if (state.phase === 'ended') return null;
     if (ctx.now < state.deadline) return null;
+
+    // The win reveal has had its ENDED_REVEAL_MS on screen; flipping
+    // `finalized` makes status() report ended so the shell closes the match.
+    if (state.phase === 'ended') {
+      return state.finalized ? null : { state: { ...state, finalized: true } };
+    }
 
     // A resolution always sets its successor's deadline to ctx.now + a
     // positive duration (or ends the game), so one forced resolution per
@@ -79,7 +90,9 @@ export const engine: GameEngine<State, Action, View> = {
     return buildView(state, viewer);
   },
   status(state: State): GameStatus {
-    if (state.winner === null) return { phase: 'active' };
+    // Not finalized = the ended-phase reveal is still on screen; reporting
+    // 'active' keeps the shell from tearing the match down under it.
+    if (state.winner === null || !state.finalized) return { phase: 'active' };
     const winners = playerIds(state).filter((id) => {
       const role = state.roles[id];
       return role !== undefined && teamOf(role) === state.winner;

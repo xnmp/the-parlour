@@ -41,7 +41,7 @@ export function Village({ roster, youId, fellowWolves, secretRoles, log, renderE
             isYou={entry.id === youId}
             isFellowWolf={wolfSet.has(entry.id)}
             secretRole={entry.alive ? secretRoles?.[entry.id] : undefined}
-            epitaph={!entry.alive ? deathCause(log, entry.id) : undefined}
+            epitaph={!entry.alive ? deathCause(log, entry.name) : undefined}
             extra={entry.alive ? renderExtra?.(entry) : undefined}
           />
         </div>

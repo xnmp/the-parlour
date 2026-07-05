@@ -17,6 +17,12 @@ export type Phase = 'night' | 'day' | 'ended';
 export const NIGHT_MS = 45_000;
 export const DAY_MS = 150_000;
 
+/** How long the ended-phase reveal (win banner + full role reveal) stays on
+ * screen before the engine reports terminal status and the shell tears the
+ * match down. Without this linger the WinScreen would unmount in the same
+ * server pass that decided the winner — no player would ever see it. */
+export const ENDED_REVEAL_MS = 10_000;
+
 /** '⁂' speaks for the game itself (narration, system notices). */
 export const NARRATOR = '⁂';
 
@@ -58,6 +64,10 @@ export function emptyNight(): NightState {
 export interface State {
   /** Every seated player's assigned role, fixed for the whole match. */
   roles: Record<PlayerId, Role>;
+  /** Display names captured at init. Engine-emitted chat and narration are
+   * user-facing, so they must speak in names — session ids (`p_<uuid>`)
+   * would otherwise leak straight into the chat panel and chronicle. */
+  names: Record<PlayerId, string>;
   /** Alive/dead per player. Absent-vs-false is never relied upon; every
    * seated player has an explicit entry. */
   alive: Record<PlayerId, boolean>;
@@ -75,6 +85,11 @@ export interface State {
   seerFindings: Record<PlayerId, SeerFinding[]>;
   log: LogEntry[];
   winner: Team | null;
+  /** True once the post-win reveal window (ENDED_REVEAL_MS) has elapsed.
+   * `status()` keeps reporting 'active' while `phase === 'ended'` but
+   * `finalized` is false, so the shell leaves the match (and its WinScreen)
+   * up for the reveal; the tick that flips this hands control back. */
+  finalized: boolean;
 }
 
 /**

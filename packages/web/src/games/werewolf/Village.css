@@ -5,6 +5,13 @@
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   padding: var(--sp-6) 0;
+  /* Size container so the circle radius below can track the village's own
+     width. It used to be viewport-based (38vw), which overshot badly inside
+     the two-column room layout: at desktop widths the stage column is ~340px
+     while 38vw is ~490px, pushing the widest-seated tokens past the .ww
+     panel's overflow:hidden edge — visually clipped AND unclickable (their
+     night-action/vote buttons couldn't receive pointer events). */
+  container-type: inline-size;
 }
 
 .village__slot {
@@ -12,7 +19,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(min(38vw, 240px)) rotate(calc(-1 * var(--angle)));
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(min(38cqw, 240px)) rotate(calc(-1 * var(--angle)));
   transition: transform 300ms var(--ease);
 }
 

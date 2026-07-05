@@ -68,14 +68,14 @@ export function tallyVotes(votes: Record<PlayerId, PlayerId | null>): VoteSummar
 export type DeathCause = 'wolves' | 'lynched' | 'unknown';
 
 /** Infers why a player died by scanning the narration log for the line that
- * named them — narration.ts always writes death lines as `${id} ...` so a
- * prefix match is unambiguous even when one player's id is a substring of
- * another's name. Used only to pick a tombstone epitaph; never affects
- * gameplay. */
-export function deathCause(log: readonly LogEntry[], id: PlayerId): DeathCause {
+ * named them — the engine writes death lines as `${name} ...` (display
+ * names, since the log is user-facing). A shared name prefix between two
+ * players could at worst pick the wrong epitaph — cosmetic only; this
+ * never affects gameplay. */
+export function deathCause(log: readonly LogEntry[], name: string): DeathCause {
   for (let i = log.length - 1; i >= 0; i--) {
     const text = log[i]?.text ?? '';
-    if (!text.startsWith(`${id} `)) continue;
+    if (!text.startsWith(`${name} `)) continue;
     if (text.includes('found dead')) return 'wolves';
     if (text.includes('lynched')) return 'lynched';
   }

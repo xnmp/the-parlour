@@ -1,7 +1,7 @@
 import { IllegalActionError, type ActionResult, type EngineCtx, type GameEvent, type PlayerId } from '@parlour/shared';
-import { DAY_MS, NARRATOR, emptyNight } from './types.js';
+import { DAY_MS, ENDED_REVEAL_MS, NARRATOR, emptyNight } from './types.js';
 import type { SeerFinding, State } from './types.js';
-import { isAlive, livingWolves, roleOf } from './selectors.js';
+import { isAlive, livingWolves, nameOf, roleOf } from './selectors.js';
 import { announce } from './narration.js';
 import { checkWinner } from './win.js';
 
@@ -64,7 +64,7 @@ export function submitNightAction(
       type: 'chat',
       from: NARRATOR,
       kind: 'system',
-      text: `${target} is ${isWolf ? '' : 'not '}a werewolf.`,
+      text: `${nameOf(state, target)} is ${isWolf ? '' : 'not '}a werewolf.`,
       to: [player],
       ts: ctx.now,
     };
@@ -107,7 +107,8 @@ export function resolveNight(state: State, ctx: EngineCtx): ActionResult<State> 
   const died = victim !== null && !saved ? victim : null;
 
   const alive = died !== null ? { ...state.alive, [died]: false } : state.alive;
-  const deathText = died !== null ? `${died} was found dead.` : 'The village wakes, everyone breathes.';
+  const deathText =
+    died !== null ? `${nameOf(state, died)} was found dead.` : 'The village wakes, everyone breathes.';
 
   const events: GameEvent[] = [];
   let next: State = { ...state, alive, night: emptyNight() };
@@ -117,7 +118,8 @@ export function resolveNight(state: State, ctx: EngineCtx): ActionResult<State> 
 
   const winner = checkWinner(next);
   if (winner !== null) {
-    next = { ...next, phase: 'ended', winner };
+    // deadline now bounds the reveal window; tick finalizes when it passes.
+    next = { ...next, phase: 'ended', winner, deadline: ctx.now + ENDED_REVEAL_MS };
     const winText =
       winner === 'wolves'
         ? 'The werewolves have overrun the village. Wolves win.'

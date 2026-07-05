@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRng, IllegalActionError, type EngineCtx, type GameEvent, type GamePlayer } from '@parlour/shared';
 import { engine } from './engine.js';
 import type { Action, State } from './engine.js';
-import { DAY_MS, NIGHT_MS } from './types.js';
+import { DAY_MS, ENDED_REVEAL_MS, NIGHT_MS } from './types.js';
 
 function makePlayers(n: number): GamePlayer[] {
   return Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Player ${i}`, seat: i }));
@@ -26,6 +26,7 @@ function baseState(overrides: Partial<State> = {}): State {
   const alive: State['alive'] = Object.fromEntries(ids.map((id) => [id, true]));
   return {
     roles,
+    names: {},
     alive,
     phase: 'night',
     round: 1,
@@ -35,6 +36,7 @@ function baseState(overrides: Partial<State> = {}): State {
     seerFindings: {},
     log: [],
     winner: null,
+    finalized: false,
     ...overrides,
   };
 }
@@ -52,6 +54,7 @@ function fixture5(overrides: Partial<State> = {}): State {
   const alive: State['alive'] = Object.fromEntries(ids.map((id) => [id, true]));
   return {
     roles,
+    names: {},
     alive,
     phase: 'night',
     round: 1,
@@ -61,6 +64,7 @@ function fixture5(overrides: Partial<State> = {}): State {
     seerFindings: {},
     log: [],
     winner: null,
+    finalized: false,
     ...overrides,
   };
 }
@@ -354,7 +358,12 @@ describe('win detection', () => {
 
     expect(next.phase).toBe('ended');
     expect(next.winner).toBe('village');
-    expect(engine.status(next)).toEqual({
+    // The reveal lingers: status stays 'active' (so the shell keeps the win
+    // screen up) until a tick past the reveal window finalizes the match.
+    expect(engine.status(next)).toEqual({ phase: 'active' });
+    const finalized = engine.tick?.(next, ctxAt(1_000 + ENDED_REVEAL_MS));
+    expect(finalized).not.toBeNull();
+    expect(engine.status(finalized!.state)).toEqual({
       phase: 'ended',
       winners: ['p1', 'p2', 'p3', 'p4'],
       summary: 'The village wins.',
@@ -378,7 +387,8 @@ describe('win detection', () => {
 
     expect(next.phase).toBe('ended');
     expect(next.winner).toBe('wolves');
-    const status = engine.status(next);
+    const finalized = engine.tick?.(next, ctxAt(1_000 + ENDED_REVEAL_MS));
+    const status = engine.status(finalized!.state);
     expect(status.phase === 'ended' ? status.winners : null).toEqual(['p0']);
   });
 
@@ -522,9 +532,18 @@ describe('tick', () => {
     expect(result?.state.alive.p4).toBe(false);
   });
 
-  it('returns null once the game has ended', () => {
+  it('holds the ended reveal until its deadline, then finalizes exactly once', () => {
     const state = baseState({ phase: 'ended', winner: 'village', deadline: 10_000 });
-    expect(engine.tick?.(state, ctxAt(999_999))).toBeNull();
+
+    // Reveal still on screen: no transition, and the shell is told 'active'.
+    expect(engine.tick?.(state, ctxAt(5_000))).toBeNull();
+    expect(engine.status(state)).toEqual({ phase: 'active' });
+
+    // Reveal window over: one finalizing transition, then quiescence.
+    const finalized = engine.tick?.(state, ctxAt(10_000));
+    expect(finalized).not.toBeNull();
+    expect(engine.status(finalized!.state).phase).toBe('ended');
+    expect(engine.tick?.(finalized!.state, ctxAt(999_999))).toBeNull();
   });
 });
 

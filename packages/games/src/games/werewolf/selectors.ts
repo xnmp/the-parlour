@@ -33,3 +33,9 @@ export function roleOf(state: State, id: PlayerId): Role {
   if (role === undefined) throw new Error(`werewolf: no role recorded for player ${id}`);
   return role;
 }
+
+/** Display name for user-facing text (chat `from`, narration). Falls back
+ * to the raw id so hand-built states without names still read sensibly. */
+export function nameOf(state: State, id: PlayerId): string {
+  return state.names[id] ?? id;
+}
