@@ -1,3 +1,13 @@
-// STUB — implementation pending. See docs/SPEC-web.md.
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-createRoot(document.getElementById('root')!).render(<p>The Parlour is being furnished…</p>);
+import { App } from './App';
+import './theme.css';
+
+const root = document.getElementById('root');
+if (root) {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

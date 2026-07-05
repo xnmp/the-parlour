@@ -1,0 +1,55 @@
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.78rem;
+  color: var(--paper-dim);
+  letter-spacing: 0.02em;
+}
+
+.lamp__bulb {
+  --glow: var(--paper-dim);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 6px var(--glow);
+  flex: none;
+}
+
+.lamp--green {
+  --glow: var(--teal);
+}
+.lamp--amber {
+  --glow: var(--brass);
+}
+.lamp--red {
+  --glow: var(--coral);
+}
+.lamp--dim {
+  --glow: var(--paper-dim);
+}
+
+.lamp--amber .lamp__bulb {
+  animation: lamp-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes lamp-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.lamp__text {
+  font-variant: small-caps;
+}
+
+@media (max-width: 560px) {
+  .lamp__text {
+    display: none;
+  }
+}

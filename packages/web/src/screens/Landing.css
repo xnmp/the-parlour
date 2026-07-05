@@ -1,0 +1,124 @@
+.landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+  padding: var(--sp-7) var(--sp-4);
+  text-align: center;
+}
+
+.landing__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.landing__mark {
+  margin-bottom: var(--sp-2);
+}
+
+.landing__title {
+  font-size: clamp(3rem, 11vw, 6rem);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.landing__subtitle {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 3.5vw, 1.4rem);
+  color: var(--brass);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.landing__card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+}
+
+.landing__label {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--paper);
+  text-align: left;
+}
+
+.landing__field {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.landing__input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 1.05rem;
+  background: var(--ink);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-chip);
+  color: var(--paper);
+}
+
+.landing__input:focus-visible {
+  border-color: var(--brass);
+}
+
+.landing__dice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-chip);
+  background: var(--ink-3);
+  color: var(--brass);
+  cursor: pointer;
+  transition: transform 90ms var(--ease);
+}
+
+.landing__dice:hover {
+  filter: brightness(1.1);
+}
+.landing__dice:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.landing__die {
+  animation: die-spin 420ms var(--ease);
+}
+
+@keyframes die-spin {
+  from {
+    transform: rotate(-180deg) scale(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: rotate(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.landing__enter {
+  margin-top: var(--sp-2);
+  padding: 12px 18px;
+  font-size: 1.02rem;
+}
+
+.landing__foot {
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+  margin: 0;
+}

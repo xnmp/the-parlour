@@ -1,0 +1,243 @@
+.lobby {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-7);
+}
+
+.lobby__intro {
+  text-align: center;
+  margin-top: var(--sp-4);
+}
+
+.lobby__hello {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+}
+
+.lobby__lede {
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  margin: var(--sp-2) 0 0;
+}
+
+.lobby__section-title {
+  font-size: 1.5rem;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: var(--sp-4);
+}
+
+/* Game grid */
+.lobby__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-4);
+}
+
+.gcard {
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 120ms var(--ease),
+    border-color 120ms ease;
+}
+
+.gcard:hover {
+  transform: translateY(-2px);
+  border-color: var(--hair-strong);
+}
+
+.gcard--open {
+  border-color: color-mix(in srgb, var(--brass) 45%, transparent);
+}
+
+.gcard__face {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon name'
+    'icon tag'
+    'foot foot';
+  gap: 2px var(--sp-3);
+  align-items: center;
+  padding: var(--sp-4);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.gcard__icon {
+  grid-area: icon;
+  align-self: start;
+  padding-top: 2px;
+}
+
+.gcard__name {
+  grid-area: name;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.gcard__tag {
+  grid-area: tag;
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.gcard__foot {
+  grid-area: foot;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--hair);
+  font-size: 0.78rem;
+  color: var(--paper-dim);
+}
+
+.gcard__open {
+  color: var(--brass);
+}
+
+.gcard__set {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+.gcard__set .btn {
+  margin-left: auto;
+}
+
+/* Segmented control */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-pill);
+}
+
+.seg__opt {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.seg__opt.is-on {
+  background: var(--brass);
+  color: #221803;
+}
+
+/* Tonight's tables */
+.tables {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.tables__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+}
+
+.tables__icon {
+  flex: none;
+}
+
+.tables__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.tables__game {
+  font-weight: 600;
+}
+
+.tables__host {
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+}
+
+.tables__seats {
+  font-family: var(--mono);
+  color: var(--paper-dim);
+  min-width: 3ch;
+  text-align: right;
+}
+
+.lobby__empty {
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  padding: var(--sp-6);
+  text-align: center;
+  border: 1px dashed var(--hair);
+  border-radius: var(--r-panel);
+}
+
+/* Door code */
+.door {
+  max-width: 420px;
+}
+
+.door__label {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: var(--sp-2);
+}
+
+.door__field {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.door__input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: var(--ink);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-chip);
+  color: var(--paper);
+}
+
+.door__input:focus-visible {
+  border-color: var(--brass);
+}
+
+@media (max-width: 560px) {
+  .tables__row {
+    flex-wrap: wrap;
+  }
+}

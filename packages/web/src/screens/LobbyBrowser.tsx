@@ -1,0 +1,175 @@
+import { useEffect, useState } from 'react';
+import type { GameId, LobbySummary, LobbyVisibility } from '@parlour/shared';
+import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
+import { GameIcon } from '../components/GameIcon';
+import { connection } from '../net/connection';
+import { gameMetas, orderedGameIds, playerRange } from '../lib/metas';
+import './Lobby.css';
+
+function openCount(lobbies: LobbySummary[], id: GameId): number {
+  return lobbies.filter((l) => l.gameId === id && l.status === 'open').length;
+}
+
+export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
+  const [selected, setSelected] = useState<GameId | null>(null);
+  const [visibility, setVisibility] = useState<LobbyVisibility>('public');
+  const [code, setCode] = useState('');
+
+  // Ask for the current table list on arrival.
+  useEffect(() => {
+    connection.send({ type: 'listLobbies' });
+  }, []);
+
+  const create = (gameId: GameId): void => {
+    connection.send({ type: 'createLobby', gameId, visibility });
+    setSelected(null);
+  };
+
+  const joinCode = (): void => {
+    const c = code.trim().toUpperCase();
+    if (c) connection.send({ type: 'joinLobby', code: c });
+  };
+
+  return (
+    <div className="lobby view-enter">
+      <section className="lobby__intro">
+        <h1 className="lobby__hello">Good evening.</h1>
+        <p className="lobby__lede">Pick a game and set a table — or slip in with a door code.</p>
+      </section>
+
+      <section aria-label="Games" className="lobby__grid">
+        {orderedGameIds.map((id) => {
+          const meta = gameMetas[id];
+          const open = openCount(lobbies, id);
+          const isSel = selected === id;
+          return (
+            <div key={id} className={`gcard ${isSel ? 'gcard--open' : ''}`}>
+              <button
+                type="button"
+                className="gcard__face"
+                aria-expanded={isSel}
+                onClick={() => setSelected(isSel ? null : id)}
+              >
+                <span className="gcard__icon">
+                  <GameIcon gameId={id} size={44} />
+                </span>
+                <span className="gcard__name">{meta.name}</span>
+                <span className="gcard__tag">{meta.tagline}</span>
+                <span className="gcard__foot">
+                  <span className="oldstyle">{playerRange(meta)} players</span>
+                  <span className="gcard__open oldstyle">
+                    {open > 0 ? `${open} open` : 'none yet'}
+                  </span>
+                </span>
+              </button>
+
+              {isSel && (
+                <div className="gcard__set">
+                  <div
+                    className="seg"
+                    role="radiogroup"
+                    aria-label="Table visibility"
+                  >
+                    {(['public', 'private'] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        role="radio"
+                        aria-checked={visibility === v}
+                        className={`seg__opt ${visibility === v ? 'is-on' : ''}`}
+                        onClick={() => setVisibility(v)}
+                      >
+                        {v === 'public' ? 'Open door' : 'Private'}
+                      </button>
+                    ))}
+                  </div>
+                  <Button variant="brass" onClick={() => create(id)}>
+                    Set a new table
+                  </Button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </section>
+
+      <section className="lobby__tables">
+        <h2 className="lobby__section-title">Tonight's tables</h2>
+        {lobbies.length === 0 ? (
+          <p className="lobby__empty">The parlour is quiet. Set a table and they will come.</p>
+        ) : (
+          <ul className="tables">
+            {lobbies.map((l) => {
+              const meta = gameMetas[l.gameId];
+              const playing = l.status === 'playing';
+              const full = l.seatedCount >= l.maxPlayers;
+              const canWatch = playing && meta.supportsSpectators;
+              return (
+                <li key={l.id} className="tables__row">
+                  <span className="tables__icon">
+                    <GameIcon gameId={l.gameId} size={30} />
+                  </span>
+                  <span className="tables__meta">
+                    <span className="tables__game">{meta.name}</span>
+                    <span className="tables__host">{l.hostName}'s table</span>
+                  </span>
+                  <span className="tables__seats oldstyle">
+                    {l.seatedCount}/{l.maxPlayers}
+                  </span>
+                  <Badge tone={playing ? 'coral' : 'teal'}>{playing ? 'in play' : 'open'}</Badge>
+                  {playing ? (
+                    <Button
+                      variant="quiet"
+                      disabled={!canWatch}
+                      onClick={() => connection.send({ type: 'joinLobby', code: l.code, asSpectator: true })}
+                    >
+                      {canWatch ? 'Watch' : 'In play'}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="quiet"
+                      disabled={full}
+                      onClick={() => connection.send({ type: 'joinLobby', code: l.code })}
+                    >
+                      {full ? 'Full' : 'Join'}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="lobby__door">
+        <form
+          className="door"
+          onSubmit={(e) => {
+            e.preventDefault();
+            joinCode();
+          }}
+        >
+          <label className="door__label" htmlFor="door-code">
+            Have a door code?
+          </label>
+          <div className="door__field">
+            <input
+              id="door-code"
+              className="door__input mono"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="XYZW"
+              maxLength={8}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button variant="quiet" type="submit" disabled={!code.trim()}>
+              Join
+            </Button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}

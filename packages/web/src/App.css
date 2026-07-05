@@ -1,0 +1,41 @@
+.finding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  text-align: center;
+  min-height: 60vh;
+  padding: var(--sp-7) var(--sp-4);
+}
+
+.finding__spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--brass) 30%, transparent);
+  border-top-color: var(--brass);
+  animation: finding-spin 0.9s linear infinite;
+  margin-top: var(--sp-3);
+}
+
+@keyframes finding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.finding__text {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--brass);
+  margin: var(--sp-2) 0 0;
+}
+
+.finding__sub {
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+  margin: 0;
+  max-width: 34ch;
+}

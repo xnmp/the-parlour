@@ -1,0 +1,28 @@
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+  background: var(--ink-3);
+  color: var(--paper-dim);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    transform 90ms var(--ease);
+}
+
+.sound-toggle:hover {
+  color: var(--paper);
+}
+
+.sound-toggle[aria-pressed='true'] {
+  color: var(--brass);
+}
+
+.sound-toggle:active {
+  transform: translateY(1px) scale(0.96);
+}

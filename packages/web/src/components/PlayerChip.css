@@ -1,0 +1,83 @@
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-chip);
+  border: 1px solid transparent;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.chip__coaster {
+  border-radius: 50%;
+}
+
+.chip--you {
+  border-color: color-mix(in srgb, var(--brass) 45%, transparent);
+  background: color-mix(in srgb, var(--brass) 8%, transparent);
+}
+
+.chip--you .chip__coaster {
+  box-shadow: 0 0 0 2px var(--brass);
+}
+
+.chip--active {
+  border-color: color-mix(in srgb, var(--brass) 55%, transparent);
+  animation: chip-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes chip-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass) 0%, transparent);
+  }
+}
+
+.chip--away {
+  opacity: 0.5;
+}
+
+.chip__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.chip__name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip__you {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent);
+  border-radius: var(--r-pill);
+  padding: 1px 6px;
+}
+
+.chip__note {
+  font-size: 0.78rem;
+  color: var(--paper-dim);
+}
+
+.chip__trailing {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--paper-dim);
+}

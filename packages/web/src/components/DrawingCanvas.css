@@ -1,0 +1,131 @@
+.draw {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.draw__canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  background: #efe6d2;
+  border: 1px solid var(--ink-3);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-2);
+  touch-action: none;
+}
+
+.draw__canvas--live {
+  cursor: crosshair;
+}
+
+.draw__canvas--fill {
+  cursor: cell;
+}
+
+.draw__group {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-pill);
+}
+
+.draw__tool {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.draw__tool.is-on {
+  background: var(--brass);
+  color: #221803;
+}
+
+.draw__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+}
+
+.draw__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.draw__swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--ink-3);
+  border-radius: var(--r-chip);
+  cursor: pointer;
+}
+
+.draw__swatch.is-on {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 35%, transparent);
+}
+
+.draw__sizes {
+  display: flex;
+  gap: 6px;
+}
+
+.draw__size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+  background: var(--ink-3);
+  cursor: pointer;
+}
+
+.draw__size.is-on {
+  border-color: var(--brass);
+}
+
+.draw__dot {
+  display: block;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.draw__ops {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.draw__op {
+  padding: 6px 12px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+  background: var(--ink-3);
+  color: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.draw__op:hover {
+  border-color: var(--hair-strong);
+}
