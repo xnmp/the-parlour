@@ -73,7 +73,7 @@ export default function SecretHitler(props: GameUIProps) {
 
   if (view.phase === 'ended' && view.winner) {
     return (
-      <div className="sh view-enter">
+      <div className="sh view-enter" data-you={you ?? undefined}>
         <WinScreen winner={view.winner} winReason={view.winReason ?? ''} roles={view.roles ?? []} players={view.players} you={you} />
         <div className="sh__tracks sh__tracks--final">
           <PolicyTrack team="liberal" filled={view.enacted.liberal} total={5} playerCount={playerCount} testId="sh-liberal-track" />
@@ -90,7 +90,7 @@ export default function SecretHitler(props: GameUIProps) {
   const investigationLatest = view.investigations[view.investigations.length - 1] ?? null;
 
   return (
-    <div className="sh view-enter">
+    <div className="sh view-enter" data-you={you ?? undefined}>
       <div className="sh__topbar">
         <div className="sh-phase" data-testid="sh-phase" data-phase={view.phase}>
           {PHASE_LABEL[view.phase]}

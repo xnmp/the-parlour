@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Chat } from '../components/Chat';
 import { GameIcon } from '../components/GameIcon';
 import { PlayerChip } from '../components/PlayerChip';
-import { gameUIs, type GameUIProps } from '../games/registry';
+import { gameUIs } from '../games/registry';
 import { gameMetas } from '../lib/metas';
 import type { GameState, MatchResult } from '../net/reducer';
 import { connection } from '../net/connection';
@@ -118,6 +118,25 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
   const showMembers = !playing;
   const showAside = showChat || showMembers;
 
+  // The mounted game surface — used while playing, and kept on the table
+  // after `gameEnded` so each game's own finale (win screen, role reveal,
+  // checkmate banner) stays user-visible beneath the shell's result banner.
+  const GameComponent = entry.Component;
+  const gameUI =
+    gameReady && game ? (
+      <Suspense fallback={<Dealing label="The table's being set…" />}>
+        <GameComponent
+          view={game.view}
+          send={connection.sendAction}
+          you={youPlaying}
+          players={game.players}
+          onEvent={connection.onGameEvent}
+          sendChat={connection.sendChat}
+          chat={chat}
+        />
+      </Suspense>
+    ) : null;
+
   return (
     <div className={`room view-enter ${showAside ? '' : 'room--wide'}`}>
       <div className="room-bar">
@@ -151,26 +170,16 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
 
       <div className="room__grid">
         <main className="room__main">
-          {playing && gameReady && game ? (
-            <Suspense fallback={<Dealing label="The table's being set…" />}>
-              {(() => {
-                const props: GameUIProps = {
-                  view: game.view,
-                  send: connection.sendAction,
-                  you: youPlaying,
-                  players: game.players,
-                  onEvent: connection.onGameEvent,
-                  sendChat: connection.sendChat,
-                  chat,
-                };
-                const Component = entry.Component;
-                return <Component {...props} />;
-              })()}
-            </Suspense>
+          {playing && gameUI ? (
+            gameUI
           ) : playing ? (
             <Dealing label="Shuffling the deck…" />
           ) : (
-            <div className="stage">
+            <>
+              {/* BUGFIX: the finished match stays on the table under the
+                  banner, instead of being unmounted the instant it ends. */}
+              {result && gameUI}
+              <div className="stage">
               {result && <ResultBanner result={result} you={you} />}
               <div className="stage__hero">
                 <GameIcon gameId={lobby.gameId} size={64} />
@@ -199,7 +208,8 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
               <p className="stage__share">
                 Door code: <span className="mono">{lobby.code}</span> — friends can join with it.
               </p>
-            </div>
+              </div>
+            </>
           )}
         </main>
 

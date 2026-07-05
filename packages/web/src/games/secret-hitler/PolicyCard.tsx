@@ -72,6 +72,7 @@ export function PolicyCard({
         onClick={onClick}
         disabled={disabled}
         data-testid={testId}
+        data-policy={policy}
         aria-label={`Policy: ${policy === 'back' ? 'face down' : policy}`}
       >
         {inner}
@@ -79,7 +80,7 @@ export function PolicyCard({
     );
   }
   return (
-    <div className={cls} data-testid={testId} aria-hidden={policy === 'back' || undefined}>
+    <div className={cls} data-testid={testId} data-policy={policy} aria-hidden={policy === 'back' || undefined}>
       {inner}
     </div>
   );

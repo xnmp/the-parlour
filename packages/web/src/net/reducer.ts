@@ -107,10 +107,15 @@ function reduceServer(state: StoreState, msg: ServerMessage, now: number): Store
       return { ...state, gameEvents: [...state.gameEvents.slice(-(MAX_EVENTS - 1)), msg.event] };
 
     case 'gameEnded':
+      // BUGFIX: keep the final game view (the server broadcasts the ended
+      // view — win screens, role reveals, checkmate banners — immediately
+      // before `gameEnded`). Nulling `game` here unmounted every game's own
+      // finale before a single frame could paint, so no ending was ever
+      // user-visible. The stale view is cleared on `gameStarted` (next
+      // match) and on leaving/switching lobbies.
       return {
         ...state,
         result: { winners: msg.winners, summary: msg.summary },
-        game: null,
         chat: [...state.chat, systemLine(`🏆 ${msg.summary}`, now)],
       };
 

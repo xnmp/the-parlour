@@ -42,7 +42,12 @@ export function RoleCard({ yourRole, fascists, hitler, players }: RoleCardProps)
   return (
     <div className={`sh-role sh-role--${yourRole}`}>
       <h3 className="sh-role__eyebrow">Your identity</h3>
-      <div className="sh-role__badge" data-testid="sh-role">
+      <div
+        className="sh-role__badge"
+        data-testid="sh-role"
+        data-role={yourRole}
+        data-known-hitler={hitler ?? undefined}
+      >
         {ROLE_LABEL[yourRole]}
       </div>
       <p className="sh-role__line">{knowledgeLine(yourRole, fascists, hitler, players)}</p>

@@ -105,11 +105,15 @@ describe('reduce — game lifecycle', () => {
     expect(stale.game?.seq).toBe(5);
   });
 
-  it('gameEnded records the result and appends a 🏆 system line with the injected clock', () => {
-    const s = inLobbyWithChat();
+  it('gameEnded records the result, keeps the final view, and appends a 🏆 system line', () => {
+    let s = inLobbyWithChat();
+    const finale = { view: { phase: 'ended' }, seq: 9, players: [{ id: 'p1', name: 'Me', seat: 0 }] };
+    s = reduce(s, server({ type: 'gameView', seq: finale.seq, view: finale.view, players: finale.players }));
     const next = reduce(s, server({ type: 'gameEnded', winners: ['Me'], summary: 'Me wins' }), 4242);
     expect(next.result).toEqual({ winners: ['Me'], summary: 'Me wins' });
-    expect(next.game).toBeNull();
+    // The final (ended) view stays mounted so the game's own finale — win
+    // screens, role reveals, checkmate banners — remains user-visible.
+    expect(next.game).toEqual(finale);
     const last = next.chat.at(-1)!;
     expect(last).toMatchObject({ from: '⁂', kind: 'system', ts: 4242 });
     expect(last.text).toContain('🏆');
