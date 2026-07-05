@@ -1,10 +1,45 @@
-import type { EngineCtx, GameEngine, GamePlayer, GameStatus, PlayerId } from '@parlour/shared';
+import {
+  IllegalActionError,
+  type ActionResult,
+  type EngineCtx,
+  type GameEngine,
+  type GamePlayer,
+  type GameStatus,
+  type PlayerId,
+} from '@parlour/shared';
+import { applyChat } from './chat.js';
+import { resolveStroke } from './drawing.js';
+import { requireDrawer } from './selectors.js';
+import { applyChooseWord, startChoosing, tick as tickTurn } from './turn.js';
+import type { Action, State, View } from './types.js';
+import { buildView, computeStatus } from './view.js';
 
-// STUB — implementation pending. See docs/games/drawasaurus.md for the spec.
+// See docs/games/drawasaurus.md for the full spec this implementation
+// replicates (exact scoring formulas, hint schedule, chat rules, timings).
 
-export interface State { stub: true }
-export type Action = { type: string };
-export interface View { stub: true }
+export type { Action, State, View } from './types.js';
+export type { DrawOp, Fill, Point, Stroke, StrokeInput } from './drawing.js';
+export type { DeltaEntry, Phase, ScoreEntry } from './types.js';
+
+function applyStroke(
+  state: State,
+  sender: PlayerId,
+  strokeInput: unknown,
+  ctx: EngineCtx,
+): ActionResult<State> {
+  if (state.phase !== 'drawing') {
+    throw new IllegalActionError(`drawasaurus: cannot draw during '${state.phase}'`);
+  }
+  const drawer = requireDrawer(state);
+  if (sender !== drawer.id) {
+    throw new IllegalActionError('drawasaurus: only the drawer may draw');
+  }
+  const ops = resolveStroke(state.ops, strokeInput);
+  return {
+    state: { ...state, ops },
+    events: [{ type: 'stroke', stroke: strokeInput, ts: ctx.now }],
+  };
+}
 
 export const engine: GameEngine<State, Action, View> = {
   meta: {
@@ -17,16 +52,35 @@ export const engine: GameEngine<State, Action, View> = {
     tickIntervalMs: 500,
     interceptsChat: true,
   },
-  init(_players: GamePlayer[], _ctx: EngineCtx): State {
-    throw new Error('drawasaurus: not implemented');
+  init(players: GamePlayer[], ctx: EngineCtx): State {
+    const seated = [...players].sort((a, b) => a.seat - b.seat);
+    const scores: Record<PlayerId, number> = {};
+    for (const p of seated) scores[p.id] = 0;
+    return startChoosing(seated, 1, 0, scores, ctx);
   },
-  applyAction(_state: State, _player: PlayerId, _action: Action, _ctx: EngineCtx) {
-    throw new Error('drawasaurus: not implemented');
+  applyAction(state: State, player: PlayerId, action: Action, ctx: EngineCtx): ActionResult<State> {
+    switch (action.type) {
+      case 'chooseWord':
+        return applyChooseWord(state, player, action.word, ctx);
+      case 'stroke':
+        return applyStroke(state, player, action.stroke, ctx);
+      case 'chat':
+        return applyChat(state, player, action.text, ctx);
+      default: {
+        const unexpected: never = action;
+        throw new IllegalActionError(
+          `drawasaurus: unknown action type '${(unexpected as { type: string }).type}'`,
+        );
+      }
+    }
   },
-  view(_state: State, _viewer: PlayerId | null): View {
-    return { stub: true };
+  tick(state: State, ctx: EngineCtx): ActionResult<State> | null {
+    return tickTurn(state, ctx);
   },
-  status(_state: State): GameStatus {
-    return { phase: 'active' };
+  view(state: State, viewer: PlayerId | null): View {
+    return buildView(state, viewer);
+  },
+  status(state: State): GameStatus {
+    return computeStatus(state);
   },
 };

@@ -20,7 +20,8 @@ const PALETTE = [
   '#6f8fa8', // slate
 ] as const;
 
-const SIZES = [4, 10, 20] as const;
+// Must match the drawasaurus engine's stroke validation (docs/games/drawasaurus.md).
+const SIZES = [4, 10, 22] as const;
 
 type Tool = 'brush' | 'eraser' | 'fill';
 
