@@ -1,0 +1,813 @@
+.dz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Header strip                                                          */
+/* ---------------------------------------------------------------------- */
+
+.dz-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--hair);
+}
+
+.dz-header__round {
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+}
+
+.dz-header__phase {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--paper);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.dz-header__word-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-left: auto;
+  margin-right: var(--sp-3);
+}
+
+.dz-header__badge {
+  padding: 3px 10px;
+  background: color-mix(in srgb, var(--brass) 20%, var(--ink-2));
+  border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent);
+  border-radius: var(--r-pill);
+  color: var(--brass);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dz-header__word {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--paper);
+  letter-spacing: 0.03em;
+}
+
+.dz-header .dz-hint {
+  margin-left: auto;
+  margin-right: var(--sp-3);
+}
+
+.dz-note {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--ink-3);
+  border: 1px dashed var(--hair-strong);
+  border-radius: var(--r-panel);
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.dz-waiting {
+  margin: var(--sp-7) 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--paper-dim);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Layout: canvas/stage + rail                                            */
+/* ---------------------------------------------------------------------- */
+
+.dz-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.dz-main {
+  min-width: 0;
+}
+
+.dz-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Hint mask — letter tiles                                               */
+/* ---------------------------------------------------------------------- */
+
+.dz-hint {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.dz-hint__gap {
+  display: inline-block;
+  width: var(--sp-3);
+}
+
+.dz-hint__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 32px;
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  border-bottom: 2px solid var(--hair-strong);
+  border-radius: 5px;
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.dz-hint__tile--revealed {
+  background: color-mix(in srgb, var(--brass) 16%, var(--ink-2));
+  border-color: color-mix(in srgb, var(--brass) 55%, transparent);
+  color: var(--brass);
+  font-size: 1.1rem;
+  animation: dz-hint-flip 340ms var(--ease) both;
+}
+
+@keyframes dz-hint-flip {
+  from {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Timer                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.dz-timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 12px;
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-pill);
+  color: var(--paper);
+}
+
+.dz-timer__num {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dz-timer__unit {
+  font-size: 0.75rem;
+  color: var(--paper-dim);
+}
+
+.dz-timer--urgent {
+  border-color: color-mix(in srgb, var(--coral) 55%, transparent);
+  color: var(--coral);
+  animation: dz-shake 420ms var(--ease) infinite;
+}
+
+@keyframes dz-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1px);
+  }
+  75% {
+    transform: translateX(1px);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Word choices — choosing phase                                         */
+/* ---------------------------------------------------------------------- */
+
+.dz-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.dz-choices__timer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dz-choices__timer-track {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 3;
+}
+
+.dz-choices__timer-arc {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 220ms linear;
+}
+
+.dz-choices__timer-num {
+  position: absolute;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dz-choices__tagline {
+  margin: 0;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.dz-choices__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+}
+
+.dz-choices__card {
+  padding: var(--sp-6) var(--sp-5);
+  min-width: 160px;
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+
+.dz-choices__card:hover,
+.dz-choices__card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--brass);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Drawing stage                                                          */
+/* ---------------------------------------------------------------------- */
+
+.dz-stage {
+  display: block;
+}
+
+.dz-stage__interactive {
+  position: relative;
+}
+
+.dz-stage__interactive .draw__canvas--live,
+.dz-stage__interactive .draw__canvas--fill {
+  cursor: none;
+}
+
+.dz-stage__cursor-ring {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border: 2px solid color-mix(in srgb, var(--brass) 80%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.dz-stage__cursor-ring::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--brass);
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Scoreboard rail                                                        */
+/* ---------------------------------------------------------------------- */
+
+.dz-scores {
+  padding: var(--sp-4);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-2);
+}
+
+.dz-scores__title {
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.dz-scores__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dz-scores__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+.dz-scores__row--you {
+  background: color-mix(in srgb, var(--brass) 10%, transparent);
+}
+
+.dz-scores__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dz-scores__you {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--brass);
+  color: #221803;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dz-scores__value {
+  font-weight: 700;
+}
+
+.dz-scores__flash {
+  position: absolute;
+  right: 4px;
+  top: -2px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--teal);
+  color: #eafff9;
+  font-size: 0.78rem;
+  font-weight: 700;
+  animation: dz-flash-up 1100ms var(--ease) both;
+  pointer-events: none;
+}
+
+.dz-scores__flash--neg {
+  background: var(--coral);
+  color: #3a0a03;
+}
+
+@keyframes dz-flash-up {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.05);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Guess box / chat feed                                                  */
+/* ---------------------------------------------------------------------- */
+
+.dz-guess {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  padding: var(--sp-4);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-2);
+}
+
+.dz-guess__feed {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-right: var(--sp-1);
+}
+
+.dz-guess__empty {
+  color: var(--paper-dim);
+  font-style: italic;
+  font-family: var(--serif);
+  margin: var(--sp-2) 0;
+}
+
+.dz-guess__line {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.dz-guess__coaster {
+  align-self: flex-start;
+  position: relative;
+  top: 3px;
+}
+
+.dz-guess__from {
+  font-weight: 600;
+  color: var(--paper);
+  margin-right: 6px;
+}
+
+.dz-guess__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dz-guess__line--system {
+  color: var(--paper-dim);
+  font-style: italic;
+  font-family: var(--serif);
+}
+
+.dz-guess__sys-mark {
+  color: var(--brass);
+}
+
+.dz-guess__line--guessed {
+  color: var(--teal);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.dz-guess__line--yours {
+  padding: 4px 8px;
+  margin: -4px -8px;
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+  border-radius: var(--r-chip);
+  color: var(--brass);
+  font-weight: 700;
+}
+
+.dz-guess__compose {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.dz-guess__input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  background: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+  color: var(--paper);
+}
+
+.dz-guess__input:focus-visible {
+  border-color: var(--brass);
+}
+
+.dz-guess__send {
+  width: 40px;
+  border: 1px solid var(--brass-deep);
+  border-radius: var(--r-chip);
+  background: var(--brass);
+  color: #221803;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dz-guess__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Reveal interstitial — flip card                                       */
+/* ---------------------------------------------------------------------- */
+
+.dz-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.dz-reveal__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-6);
+  min-width: 280px;
+  background: radial-gradient(ellipse at top, var(--ink-2), var(--felt) 190%);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lift);
+  perspective: 1000px;
+  animation: dz-card-flip 460ms var(--ease) both;
+}
+
+@keyframes dz-card-flip {
+  from {
+    opacity: 0;
+    transform: rotateY(-90deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dz-reveal__tagline {
+  margin: 0;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.dz-reveal__word {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--brass);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.dz-reveal__deltas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 360px;
+}
+
+.dz-reveal__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+}
+
+.dz-reveal__row--you {
+  border-color: color-mix(in srgb, var(--brass) 50%, transparent);
+}
+
+.dz-reveal__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dz-reveal__you {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--brass);
+  color: #221803;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dz-reveal__delta {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 3ch;
+  text-align: right;
+}
+
+.dz-reveal__delta--neg {
+  color: var(--coral);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Ended — podium + full table                                           */
+/* ---------------------------------------------------------------------- */
+
+.dz-ended__title {
+  margin: 0 0 var(--sp-1);
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.dz-ended__subtitle {
+  margin: 0 0 var(--sp-6);
+  text-align: center;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.dz-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.dz-podium__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  width: 140px;
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+  animation: view-fade var(--fade) var(--ease) both;
+}
+
+.dz-podium__slot--1 {
+  padding-top: var(--sp-6);
+  border-color: color-mix(in srgb, var(--brass) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 35%, transparent), var(--shadow-lift);
+  order: 2;
+}
+
+.dz-podium__slot--2 {
+  order: 1;
+}
+
+.dz-podium__slot--3 {
+  order: 3;
+}
+
+.dz-podium__place {
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--paper-dim);
+}
+
+.dz-podium__slot--1 .dz-podium__place {
+  color: var(--brass);
+  font-size: 1rem;
+}
+
+.dz-podium__name {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dz-podium__you {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.dz-podium__score {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dz-table {
+  width: 100%;
+  border-collapse: collapse;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.dz-table th {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  border-bottom: 1px solid var(--hair-strong);
+}
+
+.dz-table td {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--hair);
+}
+
+.dz-table__row--you td {
+  background: color-mix(in srgb, var(--brass) 8%, transparent);
+}
+
+.dz-table__player {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dz-table__you {
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--brass);
+  color: #221803;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Responsive                                                             */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  .dz-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dz-header {
+    gap: var(--sp-2);
+  }
+
+  .dz-header__word-badge {
+    margin-left: 0;
+  }
+
+  .dz-header .dz-hint {
+    margin-left: 0;
+  }
+
+  .dz-choices__card {
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+
+  .dz-podium__slot {
+    width: 100px;
+    padding: var(--sp-3);
+  }
+
+  .dz-guess {
+    min-height: 220px;
+  }
+}
