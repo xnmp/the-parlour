@@ -1,0 +1,138 @@
+.ptoken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  width: 92px;
+  text-align: center;
+}
+
+.ptoken__avatar-wrap {
+  position: relative;
+  display: flex;
+}
+
+.ptoken__avatar {
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+}
+
+.ptoken--you .ptoken__avatar {
+  box-shadow: 0 0 0 2px var(--brass);
+}
+
+.ptoken__you-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--brass) 60%, transparent);
+  animation: ptoken-ring-spin 12s linear infinite;
+}
+
+@keyframes ptoken-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ptoken__badge {
+  position: absolute;
+  bottom: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.ptoken__badge--wolf {
+  right: -4px;
+  color: var(--coral);
+}
+
+.ptoken__badge--secret {
+  left: -4px;
+  color: var(--paper-dim);
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.ptoken__name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.ptoken__extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+
+/* Tombstone (dead) */
+.ptoken--dead {
+  opacity: 0.92;
+}
+
+.tombstone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border: 1px solid var(--hair-strong);
+  border-radius: 40% 40% 6px 6px / 55% 55% 6px 6px;
+  box-shadow: var(--shadow-1);
+}
+
+.tombstone__mark {
+  color: var(--paper-dim);
+  font-size: 1rem;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.tombstone__name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--paper-dim);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--paper-dim) 60%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.tombstone__role {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--brass);
+}
+
+.tombstone__epitaph {
+  font-size: 0.68rem;
+  font-style: italic;
+  color: var(--paper-dim);
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .ptoken {
+    width: 78px;
+  }
+}

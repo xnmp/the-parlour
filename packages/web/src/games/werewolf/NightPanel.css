@@ -1,0 +1,64 @@
+.night-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.night-panel__prompt {
+  margin: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--paper);
+}
+
+.night-panel__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--paper-dim);
+}
+
+.night-panel__target-btn {
+  min-height: 40px;
+  padding: 4px var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  color: var(--brass);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--ease);
+}
+
+.night-panel__target-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brass) 22%, transparent);
+  transform: translateY(-1px);
+}
+
+.night-panel__target-btn--mine {
+  background: var(--brass);
+  color: var(--ink);
+  border-color: var(--brass);
+}
+
+.night-panel__target-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.night-panel__target-btn--mine:disabled {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-panel__target-btn {
+    transition: none;
+  }
+}

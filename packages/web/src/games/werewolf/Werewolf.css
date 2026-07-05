@@ -1,0 +1,98 @@
+/* The whole game surface shifts palette between day and night — the AAA
+   flourish called out in docs/DESIGN-BAR.md. Both the background gradient
+   and the moon (PhaseBanner.css) key off `.ww[data-phase]`, transitioning
+   together over ~800ms. */
+
+.ww {
+  --ww-glow: color-mix(in srgb, var(--felt) 55%, #3f6f5c);
+  --ww-surface: var(--felt);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  border-radius: var(--r-panel);
+  border: 1px solid var(--ink-3);
+  overflow: hidden;
+  background: radial-gradient(circle at 82% -8%, var(--ww-glow) 0%, var(--ww-surface) 62%);
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.35),
+    var(--shadow-2);
+  transition:
+    background-color 800ms ease,
+    box-shadow 800ms ease;
+}
+
+.ww::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background-image: radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 46% 12%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 63% 30%, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 78% 20%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 90% 8%, rgba(255, 255, 255, 0.4), transparent);
+  transition: opacity 800ms ease;
+}
+
+.ww[data-phase='night'] {
+  --ww-surface: #0d1b34;
+  --ww-glow: #1c3358;
+}
+
+.ww[data-phase='night']::before {
+  opacity: 1;
+}
+
+.ww[data-phase='day'] {
+  --ww-surface: var(--felt);
+  --ww-glow: color-mix(in srgb, var(--felt) 55%, #3f6f5c);
+}
+
+.ww[data-phase='ended'] {
+  --ww-surface: var(--ink-2);
+  --ww-glow: color-mix(in srgb, var(--brass) 20%, var(--ink-2));
+}
+
+.ww__layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.ww__stage {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ww__stalemate {
+  text-align: center;
+  color: var(--paper-dim);
+  font-style: italic;
+}
+
+.ww__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+@media (max-width: 768px) {
+  .ww__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww,
+  .ww::before {
+    transition: none;
+  }
+}

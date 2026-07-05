@@ -1,0 +1,35 @@
+.village {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: var(--sp-6) 0;
+}
+
+.village__slot {
+  --angle: calc(360deg / var(--n) * var(--i));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(min(38vw, 240px)) rotate(calc(-1 * var(--angle)));
+  transition: transform 300ms var(--ease);
+}
+
+@media (max-width: 768px) {
+  .village {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    gap: var(--sp-4) var(--sp-3);
+    max-width: none;
+    aspect-ratio: auto;
+    padding: var(--sp-3) 0;
+  }
+  .village__slot {
+    position: static;
+    transform: none;
+  }
+}

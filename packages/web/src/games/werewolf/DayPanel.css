@@ -1,0 +1,116 @@
+.day-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.day-panel__prompt {
+  margin: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--paper);
+}
+
+.day-panel__extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.day-panel__bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--paper) 12%, transparent);
+  overflow: hidden;
+}
+
+.day-panel__bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass-deep), var(--brass));
+  border-radius: var(--r-pill);
+  transition: width 400ms var(--ease);
+}
+
+.day-panel__count {
+  font-size: 0.7rem;
+  color: var(--paper-dim);
+}
+
+.day-panel__vote-btn {
+  min-height: 40px;
+  padding: 4px var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--teal) 55%, transparent);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  color: var(--teal);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--ease);
+}
+
+.day-panel__vote-btn:hover {
+  background: color-mix(in srgb, var(--teal) 20%, transparent);
+  transform: translateY(-1px);
+}
+
+.day-panel__vote-btn--mine {
+  background: var(--teal);
+  color: var(--paper);
+  border-color: var(--teal);
+}
+
+.day-panel__abstain-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--hair);
+}
+
+.day-panel__tally-summary {
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+}
+
+.day-panel__abstain-btn {
+  min-height: 40px;
+  padding: 6px var(--sp-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--hair-strong);
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.day-panel__abstain-btn:hover {
+  color: var(--paper);
+  border-color: var(--paper-dim);
+}
+
+.day-panel__abstain-btn--mine {
+  background: var(--paper-dim);
+  color: var(--ink);
+  border-color: var(--paper-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-panel__bar-fill,
+  .day-panel__vote-btn {
+    transition: none;
+  }
+}

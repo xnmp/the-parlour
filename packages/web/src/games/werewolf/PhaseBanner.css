@@ -1,0 +1,100 @@
+.phase-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-panel);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.phase-banner__sky {
+  position: absolute;
+  top: -10px;
+  right: 4%;
+  pointer-events: none;
+}
+
+.phase-banner__moon {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.85);
+  filter: drop-shadow(0 0 14px rgba(220, 230, 255, 0.35));
+  transition:
+    opacity 800ms ease,
+    transform 800ms ease;
+}
+
+.ww[data-phase='night'] .phase-banner__moon {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.phase-banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1;
+}
+
+.phase-banner__round {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.phase-banner__title {
+  font-size: 1.3rem;
+}
+
+.phase-banner__caption {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.phase-banner__clock {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--paper);
+  min-width: 3ch;
+  text-align: right;
+  z-index: 1;
+}
+
+.phase-banner__clock--urgent {
+  color: var(--coral);
+  animation: phase-banner-pulse 1s ease-in-out infinite;
+}
+
+@keyframes phase-banner-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 768px) {
+  .phase-banner {
+    flex-wrap: wrap;
+  }
+  .phase-banner__clock {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-banner__clock--urgent {
+    animation: none;
+  }
+}
