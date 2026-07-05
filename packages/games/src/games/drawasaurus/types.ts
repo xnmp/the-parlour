@@ -22,7 +22,11 @@ export interface State {
   readonly round: number;
   /** Index into `players` of the current (or, during 'reveal', just-finished) drawer. */
   readonly drawerIndex: number;
-  /** ms-epoch deadline for the current phase; null only once 'ended'. */
+  /**
+   * ms-epoch deadline for the current phase. During 'ended' it is the
+   * podium linger window — the match stays status-'active' until it
+   * elapses, then tick nulls it and status() reports the match over.
+   */
   readonly deadline: number | null;
   /** The 3 offered words; set during 'choosing', null otherwise. Secret to non-drawers. */
   readonly wordChoices: readonly string[] | null;
@@ -66,7 +70,7 @@ export interface View {
   readonly round: number;
   readonly totalRounds: number;
   readonly drawer: PlayerId;
-  /** ms-epoch deadline for the current phase; null only once 'ended'. */
+  /** ms-epoch deadline for the current phase; during 'ended', the podium linger window. */
   readonly deadline: number | null;
   readonly ops: readonly DrawOp[];
   /** Cumulative scores, highest first (ties keep player order). */

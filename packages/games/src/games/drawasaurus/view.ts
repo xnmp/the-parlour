@@ -58,9 +58,14 @@ function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }
 
-/** Winners = highest cumulative score; ties share the win. */
+/**
+ * Winners = highest cumulative score; ties share the win. While the podium
+ * linger deadline is still set the match stays 'active' — reporting ended
+ * makes the shell tear the game UI down on the very frame the podium first
+ * renders (see turn.ts's endMatchOrAdvance/tick).
+ */
 export function computeStatus(state: State): GameStatus {
-  if (state.phase !== 'ended') return { phase: 'active' };
+  if (state.phase !== 'ended' || state.deadline !== null) return { phase: 'active' };
 
   const max = Math.max(...state.players.map((p) => state.scores[p.id] ?? 0));
   const winners = state.players.filter((p) => (state.scores[p.id] ?? 0) === max).map((p) => p.id);

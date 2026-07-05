@@ -14,6 +14,11 @@
 - Drawing phase: **90 seconds**. Others guess via chat.
 - Between turns: **3s** reveal interstitial showing the word + score
   deltas, then next drawer (phase 'reveal').
+- Match end: phase 'ended' shows the podium for a **6s** linger window
+  (ENDED_LINGER_MS) during which `status()` still reports 'active';
+  reporting ended immediately would make the shell tear the game UI down
+  on the same frame the podium first renders, so it would never be seen.
+  A tick after the window nulls the deadline and status flips to ended.
 
 ## Scoring (fitted to live-observed data)
 

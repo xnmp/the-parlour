@@ -71,9 +71,13 @@ function broadcastChat(
   text: string,
   ctx: EngineCtx,
 ): ActionResult<State> {
+  // `from` must be the sender's display name, not their opaque PlayerId —
+  // the wire layer never translates it (hub.ts's dispatchEvents passes
+  // `from` through verbatim), and the guess feed renders it as-is.
+  const name = requirePlayer(state, sender).name;
   return {
     state,
-    events: [{ type: 'chat', from: sender, kind: 'player', text, ts: ctx.now }],
+    events: [{ type: 'chat', from: name, kind: 'player', text, ts: ctx.now }],
   };
 }
 

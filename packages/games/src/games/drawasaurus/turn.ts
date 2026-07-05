@@ -6,7 +6,7 @@ import {
   type GamePlayer,
   type PlayerId,
 } from '@parlour/shared';
-import { CHOOSE_MS, DRAW_MS, REVEAL_MS, TOTAL_ROUNDS } from './constants.js';
+import { CHOOSE_MS, DRAW_MS, ENDED_LINGER_MS, REVEAL_MS, TOTAL_ROUNDS } from './constants.js';
 import { nextHintIndices } from './hints.js';
 import { drawerPoints } from './scoring.js';
 import { NARRATOR, eligibleGuesserCount, requireDrawer } from './selectors.js';
@@ -56,10 +56,14 @@ function endMatchOrAdvance(
   precedingEvents: readonly GameEvent[],
 ): ActionResult<State> {
   if (isLastTurn(state.round, state.drawerIndex, state.players.length)) {
+    // Keep a deadline while 'ended': the podium linger window. `status()`
+    // stays 'active' until it elapses (see view.ts's computeStatus), so
+    // the shell doesn't tear the game UI down before anyone sees the
+    // final tally. tick() nulls the deadline once the window passes.
     const ended: State = {
       ...state,
       phase: 'ended',
-      deadline: null,
+      deadline: ctx.now + ENDED_LINGER_MS,
       wordChoices: null,
     };
     return { state: ended, events: [...precedingEvents, { type: 'phase', phase: 'ended' }] };
@@ -153,9 +157,14 @@ function skipTurn(state: State, ctx: EngineCtx): ActionResult<State> {
   return endMatchOrAdvance(state, ctx, [narration]);
 }
 
-/** Advances time-based logic: choose-timeout skip, hint reveals, draw-timeout, reveal-timeout. */
+/** Advances time-based logic: choose-timeout skip, hint reveals, draw-timeout, reveal-timeout, podium linger. */
 export function tick(state: State, ctx: EngineCtx): ActionResult<State> | null {
-  if (state.phase === 'ended') return null;
+  if (state.phase === 'ended') {
+    // Podium linger: once the window elapses, null the deadline — the cue
+    // for computeStatus to finally report the match over.
+    if (state.deadline === null || ctx.now < state.deadline) return null;
+    return { state: { ...state, deadline: null } };
+  }
 
   if (state.phase === 'choosing') {
     if (state.deadline === null || ctx.now < state.deadline) return null;

@@ -209,7 +209,9 @@ describe('chat routing while drawing', () => {
   it('broadcasts drawer chat that does not contain the word', () => {
     const { state } = setup();
     const result = engine.applyAction(state, 'p0', { type: 'chat', text: 'good luck!' }, ctx(1_000));
-    expect(result.events).toEqual([{ type: 'chat', from: 'p0', kind: 'player', text: 'good luck!', ts: 1_000 }]);
+    expect(result.events).toEqual([
+      { type: 'chat', from: 'Player0', kind: 'player', text: 'good luck!', ts: 1_000 },
+    ]);
   });
 
   it('never broadcasts the guessed word text; only the guesser gets a private reveal', () => {
@@ -249,22 +251,27 @@ describe('chat routing while drawing', () => {
     const { state, word } = setup(3);
     const afterGuess = engine.applyAction(state, 'p1', { type: 'chat', text: word }, ctx(1_000)).state;
     const result = engine.applyAction(afterGuess, 'p1', { type: 'chat', text: 'nice drawing' }, ctx(2_000));
-    expect(result.events).toEqual([{ type: 'chat', from: 'p1', kind: 'player', text: 'nice drawing', ts: 2_000 }]);
+    expect(result.events).toEqual([
+      { type: 'chat', from: 'Player1', kind: 'player', text: 'nice drawing', ts: 2_000 },
+    ]);
   });
 
   it('broadcasts an incorrect guess normally — one shared stream', () => {
     const { state } = setup(3);
     const result = engine.applyAction(state, 'p1', { type: 'chat', text: 'not sure what this is' }, ctx(1_000));
     expect(result.events).toEqual([
-      { type: 'chat', from: 'p1', kind: 'player', text: 'not sure what this is', ts: 1_000 },
+      { type: 'chat', from: 'Player1', kind: 'player', text: 'not sure what this is', ts: 1_000 },
     ]);
   });
 
   it('treats drawer chat outside the drawing phase as plain chat, not an error', () => {
     const state = engine.init(players(2), ctx(0));
     const drawer = engine.view(state, null).drawer;
+    const drawerName = state.players.find((p) => p.id === drawer)!.name;
     const result = engine.applyAction(state, drawer, { type: 'chat', text: 'thinking...' }, ctx(500));
-    expect(result.events).toEqual([{ type: 'chat', from: drawer, kind: 'player', text: 'thinking...', ts: 500 }]);
+    expect(result.events).toEqual([
+      { type: 'chat', from: drawerName, kind: 'player', text: 'thinking...', ts: 500 },
+    ]);
   });
 
   it('broadcasts chat to everyone during the reveal interstitial — one shared stream', () => {
@@ -275,7 +282,7 @@ describe('chat routing while drawing', () => {
     expect(engine.view(state, null).phase).toBe('reveal');
 
     const result = engine.applyAction(state, 'p0', { type: 'chat', text: 'gg' }, ctx(1_000));
-    expect(result.events).toEqual([{ type: 'chat', from: 'p0', kind: 'player', text: 'gg', ts: 1_000 }]);
+    expect(result.events).toEqual([{ type: 'chat', from: 'Player0', kind: 'player', text: 'gg', ts: 1_000 }]);
   });
 });
 
@@ -488,6 +495,15 @@ describe('full match', () => {
     for (const score of finalView.scores) {
       expect(score.score).toBe(3 * 42 + 3 * 50);
     }
+
+    // Podium linger: the match stays 'active' (podium on screen) until the
+    // linger window elapses — otherwise the shell tears the game UI down on
+    // the very frame the final tally first renders.
+    expect(engine.status(state).phase).toBe('active');
+    expect(engine.tick!(state, ctx(now + 5_999))).toBeNull();
+    const closed = engine.tick!(state, ctx(now + 6_000));
+    expect(closed).not.toBeNull();
+    state = closed!.state;
 
     const status = engine.status(state);
     expect(status.phase).toBe('ended');
