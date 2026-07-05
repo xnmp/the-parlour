@@ -1,0 +1,238 @@
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.board {
+  --board-light: color-mix(in srgb, var(--paper) 88%, var(--brass) 12%);
+  --board-dark: color-mix(in srgb, var(--felt) 78%, var(--ink) 22%);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  border: 1px solid var(--ink-3);
+  box-shadow: var(--shadow-2);
+}
+
+.board__row {
+  display: flex;
+  flex: 1;
+}
+
+.square {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+
+.square--light {
+  background: var(--board-light);
+}
+
+.square--dark {
+  background: var(--board-dark);
+}
+
+.square--last-move::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--brass) 32%, transparent);
+}
+
+.square--selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--brass) 46%, transparent);
+  box-shadow: inset 0 0 0 2px var(--brass);
+}
+
+.square--check .square__check-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 80%, transparent);
+  animation: check-pulse 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes check-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 80%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--coral) 55%, transparent),
+      0 0 14px 4px color-mix(in srgb, var(--coral) 45%, transparent);
+  }
+}
+
+.square__hint {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  pointer-events: none;
+}
+
+.square--light .square__hint {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.square__hint--capture {
+  width: 84%;
+  height: 84%;
+  background: transparent;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--coral) 65%, transparent);
+}
+
+.square__coord {
+  position: absolute;
+  font-size: clamp(0.55rem, 1.4vw, 0.72rem);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.square--light .square__coord {
+  color: var(--ink-2);
+}
+
+.square--dark .square__coord {
+  color: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+
+.square__coord--rank {
+  top: 3px;
+  left: 4px;
+}
+
+.square__coord--file {
+  bottom: 2px;
+  right: 4px;
+}
+
+.piece {
+  position: relative;
+  width: 82%;
+  height: 82%;
+  z-index: 1;
+}
+
+.piece[draggable='true'] {
+  cursor: grab;
+}
+
+.piece--settle {
+  animation: piece-settle 160ms var(--ease) both;
+}
+
+.piece--capture {
+  animation: piece-capture 220ms var(--ease) both;
+}
+
+@keyframes piece-settle {
+  from {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes piece-capture {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Promotion picker */
+.promo-scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  border-radius: var(--r-panel);
+  animation: view-fade var(--fade) var(--ease) both;
+  z-index: 5;
+}
+
+.promo-picker {
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lift);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.promo-picker__title {
+  font-family: var(--serif);
+  color: var(--paper-dim);
+  margin: 0;
+}
+
+.promo-picker__options {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.promo-picker__option {
+  width: 56px;
+  height: 56px;
+  padding: var(--sp-1);
+  border-radius: var(--r-chip);
+  border: 1px solid var(--hair-strong);
+  background: var(--ink-3);
+  cursor: pointer;
+  transition:
+    transform 90ms var(--ease),
+    background-color 120ms ease;
+}
+
+.promo-picker__option:hover {
+  background: color-mix(in srgb, var(--brass) 20%, var(--ink-3));
+  transform: translateY(-2px);
+}
+
+.promo-picker__cancel {
+  background: none;
+  border: none;
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .promo-picker__option {
+    width: 46px;
+    height: 46px;
+  }
+}
