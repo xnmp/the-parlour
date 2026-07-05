@@ -1,0 +1,617 @@
+/* Tetris Royale — real-time royale table.
+   Piece colours live in colors.ts (single source); this file is structure,
+   surfaces, and the flourishes. All motion is auto-neutralised under
+   prefers-reduced-motion via the global rule in theme.css; JS-timed shake is
+   additionally gated in the component. */
+
+.tetris {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.tetris__layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 210px) auto minmax(200px, 300px);
+  grid-template-areas: 'rail stage rivals';
+  gap: var(--sp-5);
+  align-items: start;
+}
+.tetris-rail {
+  grid-area: rail;
+}
+.tetris__stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.tetris-rivals {
+  grid-area: rivals;
+}
+
+.tetris__layout--spectate {
+  grid-template-columns: minmax(180px, 210px) 1fr;
+  grid-template-areas: 'rail rivals';
+}
+
+@media (max-width: 1099px) {
+  .tetris__layout {
+    grid-template-columns: minmax(170px, 200px) auto;
+    grid-template-areas: 'rail stage' 'rivals rivals';
+  }
+}
+@media (max-width: 768px) {
+  .tetris__layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'stage' 'rivals' 'rail';
+    gap: var(--sp-4);
+  }
+  .tetris__layout--spectate {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'rivals' 'rail';
+  }
+}
+
+.tetris__bench-note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-chip);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+/* ── The field: hold · board+meter · next ───────────────────────────────── */
+.tetris__field {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  justify-content: center;
+}
+.tetris__side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.tetris__board {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: stretch;
+  min-width: 0;
+}
+.tetris__board-inner {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 1px var(--hair-strong);
+}
+.tetris__canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #1b1710;
+}
+
+/* Screen shake on tetris / KO (2px, ~80ms). */
+.tetris__board--shake {
+  animation: tetris-shake 90ms steps(2) 1;
+}
+@keyframes tetris-shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  75% {
+    transform: translate(-1px, -2px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Line-clear flash — a quick paper glare, never blocks input. */
+.tetris-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(242, 232, 213, 0.5), rgba(242, 232, 213, 0.15));
+  mix-blend-mode: screen;
+  animation: tetris-flash 120ms var(--ease) 1;
+}
+@keyframes tetris-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Your frozen "OUT" board. */
+.tetris__out {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 19, 15, 0.5);
+  pointer-events: none;
+}
+.tetris__out-stamp {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  letter-spacing: 0.12em;
+  color: var(--coral);
+  border: 3px solid var(--coral);
+  border-radius: var(--r-chip);
+  padding: var(--sp-1) var(--sp-4);
+  transform: rotate(-8deg);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  animation: tetris-stamp 260ms var(--ease) 1;
+}
+
+.tetris__underboard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.tetris__note {
+  margin: 0;
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+/* ── Garbage meter ──────────────────────────────────────────────────────── */
+.tetris-meter {
+  position: relative;
+  align-self: stretch;
+  flex: 0 0 14px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  padding: 2px;
+  border-radius: var(--r-chip);
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  min-height: 0;
+}
+.tetris-meter__seg {
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(242, 232, 213, 0.05);
+}
+.tetris-meter__seg--fill {
+  background: var(--coral);
+  box-shadow: 0 0 5px rgba(226, 99, 79, 0.7);
+}
+.tetris-meter--on .tetris-meter__seg--fill {
+  animation: tetris-throb 620ms ease-in-out infinite;
+}
+.tetris-meter--heavy {
+  border-color: color-mix(in srgb, var(--coral) 60%, transparent);
+  box-shadow: 0 0 10px rgba(226, 99, 79, 0.45);
+}
+.tetris-meter--heavy .tetris-meter__seg--fill {
+  animation-duration: 380ms;
+}
+.tetris-meter__count {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--coral);
+}
+@keyframes tetris-throb {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ── Hold / Next bays ───────────────────────────────────────────────────── */
+.tetris-bay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  width: 74px;
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-1);
+}
+.tetris-bay__label {
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+.tetris-bay__slot {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: var(--r-chip);
+  background: rgba(0, 0, 0, 0.22);
+}
+.tetris-bay__slot--locked {
+  opacity: 0.85;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.tetris-bay__empty {
+  color: var(--paper-dim);
+  font-size: 1.2rem;
+}
+.tetris-next__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.tetris-next__item {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-1) 0;
+}
+.tetris-next__item--head {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px dashed var(--hair);
+}
+
+.tetris-piece {
+  display: grid;
+  gap: 1px;
+}
+.tetris-piece__cell {
+  border-radius: 2px;
+}
+
+/* ── Rivals (mini-boards) ───────────────────────────────────────────────── */
+.tetris-rivals__title {
+  font-size: 0.95rem;
+  color: var(--paper-dim);
+  margin-bottom: var(--sp-2);
+  letter-spacing: 0.02em;
+}
+.tetris-rivals__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--mini-w, 90px), 1fr));
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+.tetris-mini {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  transition: box-shadow var(--fade) var(--ease);
+}
+.tetris-mini__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: 0.78rem;
+}
+.tetris-mini__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--paper);
+}
+.tetris-mini__score {
+  flex: 0 0 auto;
+  color: var(--paper-dim);
+  font-size: 0.72rem;
+}
+.tetris-mini__ko {
+  margin-left: 4px;
+  color: var(--brass);
+}
+.tetris-mini__well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-chip);
+  overflow: hidden;
+}
+.tetris-mini__canvas {
+  display: block;
+  /* Dimmed palette for the live-but-secondary boards. */
+  opacity: 0.78;
+  filter: saturate(0.85);
+}
+.tetris-mini--out .tetris-mini__canvas {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.tetris-mini__incoming {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--coral);
+  background: rgba(22, 19, 15, 0.7);
+  border-radius: var(--r-pill);
+  padding: 0 5px;
+}
+.tetris-mini__stamp {
+  position: absolute;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: var(--coral);
+  border: 2px solid var(--coral);
+  border-radius: 6px;
+  padding: 1px 8px;
+  transform: rotate(-9deg);
+  background: rgba(22, 19, 15, 0.55);
+  animation: tetris-stamp 260ms var(--ease) 1;
+}
+.tetris-mini--hit {
+  box-shadow:
+    0 0 0 2px var(--coral),
+    0 0 14px rgba(226, 99, 79, 0.6);
+  animation: tetris-hit 320ms var(--ease) 1;
+}
+@keyframes tetris-hit {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--coral),
+      0 0 20px rgba(226, 99, 79, 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px var(--hair),
+      0 0 0 rgba(226, 99, 79, 0);
+  }
+}
+@keyframes tetris-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.9);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.92);
+  }
+  100% {
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+/* ── Rail: stats + standings ────────────────────────────────────────────── */
+.tetris-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.tetris-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.tetris-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-chip);
+}
+.tetris-stat__k {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+.tetris-stat__v {
+  font-size: 1.1rem;
+  color: var(--paper);
+}
+
+.tetris-standings {
+  padding: var(--sp-3);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-1);
+}
+.tetris-standings__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--serif);
+  font-size: 1rem;
+  margin-bottom: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--hair);
+}
+.tetris-standings__alive {
+  font-size: 0.78rem;
+  color: var(--teal);
+}
+.tetris-standings__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tetris-rank {
+  display: grid;
+  grid-template-columns: 1.6em 1fr auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-chip);
+  font-size: 0.9rem;
+}
+.tetris-rank__place {
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+  text-align: right;
+}
+.tetris-rank__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tetris-rank__tag {
+  color: var(--brass);
+  font-size: 0.72rem;
+}
+.tetris-rank__state {
+  font-size: 0.74rem;
+  color: var(--paper-dim);
+}
+.tetris-rank__live {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--teal);
+  box-shadow: 0 0 6px rgba(62, 143, 131, 0.7);
+}
+.tetris-rank--you {
+  background: rgba(217, 164, 65, 0.1);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass) 35%, transparent);
+}
+.tetris-rank--out {
+  opacity: 0.55;
+}
+.tetris-rank--champ {
+  background: color-mix(in srgb, var(--brass) 18%, transparent);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+.tetris-rank--champ .tetris-rank__state {
+  color: var(--brass);
+  font-size: 1rem;
+}
+
+/* ── Keys legend ────────────────────────────────────────────────────────── */
+.tetris-keys {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px var(--sp-3);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-panel);
+}
+.tetris-keys__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.tetris-keys__combo {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tetris-keys__or {
+  color: var(--paper-dim);
+  font-size: 0.7rem;
+  margin: 0 1px;
+}
+.tetris-keys__label {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--paper-dim);
+}
+.tetris-kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 1px 5px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--paper);
+  background: var(--ink-3);
+  border: 1px solid var(--hair-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+@media (max-width: 560px) {
+  .tetris-keys {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+/* ── Result banner ──────────────────────────────────────────────────────── */
+.tetris-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--ink-2);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+  animation: view-fade var(--fade) var(--ease) both;
+}
+.tetris-result--win {
+  border-color: var(--brass);
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 1px var(--brass);
+}
+.tetris-result__eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+.tetris-result--win .tetris-result__eyebrow {
+  color: var(--brass);
+}
+.tetris-result__headline {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--paper);
+  /* Letterpress inset. */
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 -1px 0 rgba(242, 232, 213, 0.06);
+}
+.tetris-result__sub {
+  margin: 0;
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+}
