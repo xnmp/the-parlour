@@ -11,11 +11,13 @@
 }
 
 .cn-team--red .panel__title {
-  color: color-mix(in srgb, var(--coral) 80%, var(--paper-dim));
+  /* Mixed toward --paper (not --paper-dim) — the lighter mix measured well
+     under WCAG AA against the panel's light card stock. */
+  color: color-mix(in srgb, var(--coral) 55%, var(--paper));
 }
 
 .cn-team--blue .panel__title {
-  color: color-mix(in srgb, var(--teal) 80%, var(--paper-dim));
+  color: color-mix(in srgb, var(--teal) 50%, var(--paper));
 }
 
 .cn-team__head {
@@ -32,7 +34,7 @@
 }
 
 .cn-team__mark {
-  color: var(--brass);
+  color: color-mix(in srgb, var(--brass-deep) 60%, var(--paper));
   font-size: 0.85rem;
   line-height: 1;
 }

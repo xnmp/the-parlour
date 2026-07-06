@@ -56,10 +56,11 @@
 }
 
 .cn-card__front {
-  background: var(--paper);
+  /* Unrevealed card = light cut card stock, popping off the mint felt. */
+  background: var(--ink-2);
   border: 1px solid var(--hair-strong);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
     var(--shadow-1);
 }
 
@@ -67,7 +68,7 @@
 .cn-card--guessable:focus-visible .cn-card__front {
   border-color: var(--brass);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
     0 0 0 2px color-mix(in srgb, var(--brass) 45%, transparent);
 }
 
@@ -81,7 +82,7 @@
   font-size: clamp(0.6rem, 1.6vw, 0.92rem);
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--paper);
   line-height: 1.15;
   word-break: break-word;
 }
@@ -102,23 +103,34 @@
   font-size: 0.62rem;
   font-weight: 700;
   opacity: 0.55;
-  color: var(--ink);
+  color: var(--paper);
 }
 
+/* Spymaster key overlays — light tints of the card stock so the board still
+   reads bright and cheerful; the assassin tile is deliberately the odd,
+   darker one out, a quiet warning before it's ever flipped. */
 .cn-card--hint-red .cn-card__front {
-  background: color-mix(in srgb, var(--coral) 20%, var(--paper));
+  background: color-mix(in srgb, var(--coral) 32%, var(--ink-2));
 }
 .cn-card--hint-blue .cn-card__front {
-  background: color-mix(in srgb, var(--teal) 22%, var(--paper));
+  background: color-mix(in srgb, var(--teal) 30%, var(--ink-2));
 }
 .cn-card--hint-bystander .cn-card__front {
-  background: color-mix(in srgb, var(--paper-dim) 24%, var(--paper));
+  background: color-mix(in srgb, var(--tangerine) 22%, var(--ink-3));
 }
 .cn-card--hint-assassin .cn-card__front {
-  background: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  /* Deliberately at 68% paper — dark enough for AA text contrast with the
+     light word/mark below, still visibly short of the near-black revealed
+     tile so the flip is still a reveal, not a repeat. */
+  background: color-mix(in srgb, var(--paper) 68%, var(--ink-3));
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--hair-strong));
+}
+.cn-card--hint-assassin .cn-card__word,
+.cn-card--hint-assassin .cn-card__hint-mark {
+  color: var(--ink);
 }
 .cn-card--hint-assassin .cn-card__hint-mark {
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 /* Revealed backs */
@@ -132,13 +144,21 @@
 .cn-card__back--blue {
   background: linear-gradient(160deg, color-mix(in srgb, var(--teal) 78%, white), var(--teal));
 }
+/* Bystander: a warm neutral tan card stock — deliberately unexciting next to
+   the punchy team colors. */
 .cn-card__back--bystander {
-  background: linear-gradient(160deg, var(--paper-dim), color-mix(in srgb, var(--paper-dim) 70%, var(--ink-3)));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--tangerine) 26%, var(--ink-2)),
+    color-mix(in srgb, var(--tangerine) 14%, var(--ink-3))
+  );
+  border: 1px solid color-mix(in srgb, var(--tangerine) 30%, var(--hair-strong));
 }
 
-/* The assassin: near-black, thin coral rim, genuinely unsettling. */
+/* The assassin: near-black, thin coral rim, genuinely unsettling — the one
+   dark, ominous tile on an otherwise light and cheerful board. */
 .cn-card__back--assassin {
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--ink) 92%, black) 0%, black 100%);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--paper) 55%, black) 0%, black 100%);
   border: 1px solid var(--coral);
   box-shadow:
     inset 0 0 18px rgba(0, 0, 0, 0.8),
@@ -146,7 +166,7 @@
 }
 
 .cn-card__back--assassin .cn-card__word {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .cn-card__back--assassin .cn-card__caption {

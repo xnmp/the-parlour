@@ -6,16 +6,19 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   padding: var(--sp-4);
+  /* Bright mint felt table — a light, festive spotlight at center instead of
+     the old dark vignette. */
   background: var(--felt);
   background-image: radial-gradient(
     circle at 50% 30%,
-    color-mix(in srgb, var(--felt) 60%, #3f6f5c) 0%,
-    var(--felt) 65%
+    color-mix(in srgb, var(--felt) 55%, white) 0%,
+    var(--felt) 70%
   );
   border: 1px solid var(--ink-3);
   border-radius: var(--r-panel);
   box-shadow:
-    inset 0 0 50px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 40px rgba(51, 38, 63, 0.14),
     var(--shadow-2);
 }
 
