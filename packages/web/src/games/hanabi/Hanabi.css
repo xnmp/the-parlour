@@ -14,7 +14,10 @@
   --hb-green-ink: #1a1226;
   --hb-blue: #5b8cff; /* --cobalt */
   --hb-blue-ink: #1a1226;
-  --hb-white: #f7eedd; /* --paper */
+  /* Pearl/moonstone — no theme token fits "white" now that --paper reads
+     dark; picked standalone with enough lightness separation from the cream
+     page / white cards that the suit doesn't disappear into the shell. */
+  --hb-white: #c9d3ea;
   --hb-white-ink: #1a1226;
 
   display: flex;
@@ -326,6 +329,9 @@
 }
 .hb-pip--white {
   background: var(--hb-white);
+  /* Pearl is pale — give it a hairline ring so the dot reads against the
+     equally-pale popover background instead of just fading in. */
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
 }
 
 .hb-pip--struck::after {
@@ -556,6 +562,13 @@
   background: color-mix(in srgb, var(--hb-white) 30%, var(--ink-2));
   color: var(--hb-white);
 }
+/* Pearl-on-near-white leaves the small suit-tag label (which inherits
+   currentColor from .hb-stack--white above) too low-contrast to read
+   reliably; pin it to the standard dim ink instead. The big stack value
+   already does this via its own explicit color. */
+.hb-stack--white .hb-stack__label {
+  color: var(--paper-dim);
+}
 
 .hb-stack--complete {
   box-shadow:
@@ -725,6 +738,9 @@
 .hb-discard__group--white .hb-discard__swatch {
   background: var(--hb-white);
   color: var(--hb-white-ink);
+  /* Same hairline ring as the pip — the toggle button's own background is
+     white/cream too, so the pearl swatch needs a defined edge. */
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
 }
 
 .hb-discard__count {

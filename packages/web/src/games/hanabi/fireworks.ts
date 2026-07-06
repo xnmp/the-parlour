@@ -118,13 +118,20 @@ export function launchFirework(container: HTMLElement, colorHex: string, onDone:
       ctx.arc(x, y, Math.max(p.r * fade, 0.4), 0, Math.PI * 2);
       ctx.fill();
     }
-    // A bright flash core in the first moments sells the "launch".
+    // A bright flash core in the first moments sells the "launch". A cream
+    // core alone washes out against the light mint felt it bursts over, so a
+    // thin dark rim grounds it against any surface (light or dark).
     if (k < 0.22) {
+      const flashAlpha = (0.22 - k) / 0.22;
       ctx.beginPath();
-      ctx.globalAlpha = (0.22 - k) / 0.22;
+      ctx.globalAlpha = flashAlpha;
       ctx.fillStyle = '#fff6df';
       ctx.arc(cx, cy, size * 0.05, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = flashAlpha * 0.4;
+      ctx.lineWidth = Math.max(1, size * 0.004);
+      ctx.strokeStyle = 'rgba(51, 38, 63, 0.5)';
+      ctx.stroke();
     }
     raf = requestAnimationFrame(tick);
   };

@@ -107,7 +107,9 @@
   display: block;
   max-width: 100%;
   height: auto;
-  background: #1e152c; /* recessed plum well — matches render.ts drawWell() */
+  /* Deep grape well — deliberately dark against the light shell so candy
+     piece colours pop. Matches render.ts drawWell() exactly. */
+  background: #2a1454;
 }
 
 /* Screen shake on tetris / KO (2px, ~80ms). */

@@ -52,16 +52,19 @@ export const COLOR_NAME: Record<Color, string> = {
 
 /**
  * Concrete hex per color — canvas fireworks need a real color, not a CSS var.
- * Mapped onto the night-carnival candy set: red→coral, yellow→brass,
- * green→teal, blue→cobalt, white→paper. MUST stay equal to the matching
- * --token value in theme.css (and to the --hb-* mirrors in Hanabi.css).
+ * Mapped onto the confetti-party candy set: red→coral, yellow→brass,
+ * green→teal, blue→cobalt. White has no theme token (the app has no "light"
+ * surface color left to borrow now that --paper is dark ink) — it's a
+ * standalone pearl/moonstone tone, picked with real lightness separation from
+ * the cream page and white cards so the suit doesn't vanish into the shell.
+ * MUST stay equal to the --hb-* mirrors in Hanabi.css.
  */
 export const COLOR_HEX: Record<Color, string> = {
   red: '#ff5d73', // --coral
   yellow: '#ffb938', // --brass
   green: '#3ecfa2', // --teal
   blue: '#5b8cff', // --cobalt
-  white: '#f7eedd', // --paper
+  white: '#c9d3ea', // pearl — deliberately cool/muted against the warm cream shell
 };
 
 /**

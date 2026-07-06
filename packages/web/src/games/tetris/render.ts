@@ -72,7 +72,11 @@ export function drawWell(ctx: CanvasRenderingContext2D, cell: number): void {
   const w = COLS * cell;
   const h = VISIBLE_ROWS * cell;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#1e152c'; // recessed plum well, a touch lighter than --ink
+  // Deliberately dark: a deep, saturated grape well is the one surface that
+  // stays night-toned on the light "confetti party" shell — it's what makes
+  // the candy piece colors pop, not a leftover dark patch. Must match the
+  // `.tetris__canvas` background in Tetris.css exactly (same comment there).
+  ctx.fillStyle = '#2a1454';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = 'rgba(247, 238, 221, 0.045)';
   ctx.lineWidth = 1;
