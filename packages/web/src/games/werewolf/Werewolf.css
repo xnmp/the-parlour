@@ -30,18 +30,27 @@
   inset: 0;
   z-index: -1;
   opacity: 0;
-  background-image: radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1.5px 1.5px at 46% 12%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 63% 30%, rgba(255, 255, 255, 0.35), transparent),
-    radial-gradient(1.5px 1.5px at 78% 20%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 90% 8%, rgba(255, 255, 255, 0.4), transparent);
+  background-image: radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 22% 55%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2px 2px at 46% 12%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 55% 65%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 63% 30%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 78% 20%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 85% 48%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 90% 8%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 8% 70%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 38% 80%, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 68% 85%, rgba(255, 255, 255, 0.45), transparent);
   transition: opacity 800ms ease;
 }
 
 .ww[data-phase='night'] {
-  --ww-surface: #0d1b34;
-  --ww-glow: #1c3358;
+  /* A deliberate, pretty deep-indigo night — not a jarring black hole. Kept
+     a shade lighter than pure navy-black and given a touch of the candy
+     --grape hue so it still reads as part of the confetti palette family. */
+  --ww-surface: #182a52;
+  --ww-glow: color-mix(in srgb, var(--grape) 22%, #33518f);
 }
 
 .ww[data-phase='night']::before {
@@ -56,6 +65,14 @@
 .ww[data-phase='ended'] {
   --ww-surface: var(--ink-2);
   --ww-glow: color-mix(in srgb, var(--brass) 20%, var(--ink-2));
+}
+
+/* Living player names sit directly on the village floor (no opaque card
+   behind them), so unlike the tombstones/role card/chronicle — which are
+   solid light cards and stay legible regardless of phase — they need an
+   explicit swap to light ink once the floor itself goes dark at night. */
+.ww[data-phase='night'] .ptoken__name {
+  color: var(--ink);
 }
 
 .ww__layout {

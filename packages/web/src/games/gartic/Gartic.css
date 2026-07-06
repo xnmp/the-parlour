@@ -24,7 +24,6 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--paper);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .gartic-banner__round {
@@ -61,8 +60,10 @@
 .gartic-prompt-input {
   width: 100%;
   padding: var(--sp-4) var(--sp-5);
-  background: var(--paper);
-  color: var(--ink);
+  /* A strip of paper you write on: light paper (--ink), dark ink (--paper) —
+     this was reversed pre-flip and rendered as a dark box with light text. */
+  background: var(--ink);
+  color: var(--paper);
   border: 1px solid var(--brass-deep);
   border-radius: var(--r-panel);
   font-family: var(--serif);
@@ -175,7 +176,8 @@
   background: color-mix(in srgb, var(--coral) 16%, var(--ink-2));
   border: 1px solid color-mix(in srgb, var(--coral) 45%, transparent);
   border-radius: var(--r-chip);
-  color: #ffdcd4;
+  color: var(--coral);
+  font-weight: 600;
   font-size: 0.88rem;
 }
 
@@ -245,9 +247,9 @@
   text-align: center;
   font-style: italic;
   background: #efe6d2;
-  color: var(--ink-3);
+  color: var(--paper-dim);
   border-radius: var(--r-panel);
-  border: 1px solid var(--ink-3);
+  border: 1px solid var(--hair-strong);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -313,7 +315,7 @@
 
 .gartic-filmstrip__item--now {
   border-color: var(--brass);
-  color: var(--brass);
+  color: var(--brass-deep);
   font-weight: 700;
 }
 
@@ -341,7 +343,7 @@
 .gartic-stage__title {
   margin: 0 0 var(--sp-4);
   font-size: 1.1rem;
-  color: var(--brass);
+  color: var(--brass-deep);
   text-align: center;
 }
 
@@ -428,7 +430,7 @@
 
 .gartic-ended__tab.is-selected {
   border-color: var(--brass);
-  color: var(--brass);
+  color: var(--brass-deep);
   background: color-mix(in srgb, var(--brass) 12%, var(--ink-3));
 }
 

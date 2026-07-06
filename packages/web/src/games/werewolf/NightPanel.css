@@ -9,7 +9,10 @@
   text-align: center;
   font-family: var(--serif);
   font-size: 1.05rem;
-  color: var(--paper);
+  /* The night panel only ever renders against the dark night floor (no
+     opaque card behind it), so it needs light ink, not the default dark
+     --paper used everywhere else on the (light) day floor. */
+  color: var(--ink);
 }
 
 .night-panel__hint {
@@ -17,7 +20,7 @@
   text-align: center;
   font-size: 0.82rem;
   font-style: italic;
-  color: var(--paper-dim);
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
 }
 
 .night-panel__target-btn {
@@ -25,7 +28,9 @@
   padding: 4px var(--sp-3);
   border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
-  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  /* A darker chip (mostly the night floor showing through) so the brass
+     label keeps its pop — a lighter mix here would wash the gold out. */
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
   color: var(--brass);
   font-size: 0.76rem;
   font-weight: 600;
@@ -44,7 +49,7 @@
 
 .night-panel__target-btn--mine {
   background: var(--brass);
-  color: var(--ink);
+  color: var(--paper);
   border-color: var(--brass);
 }
 

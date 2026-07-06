@@ -29,7 +29,6 @@
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--paper);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .dz-header__word-badge {
@@ -45,7 +44,7 @@
   background: color-mix(in srgb, var(--brass) 20%, var(--ink-2));
   border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent);
   border-radius: var(--r-pill);
-  color: var(--brass);
+  color: var(--brass-deep);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -137,7 +136,7 @@
 .dz-hint__tile--revealed {
   background: color-mix(in srgb, var(--brass) 16%, var(--ink-2));
   border-color: color-mix(in srgb, var(--brass) 55%, transparent);
-  color: var(--brass);
+  color: var(--brass-deep);
   font-size: 1.1rem;
   animation: dz-hint-flip 340ms var(--ease) both;
 }
@@ -388,7 +387,7 @@
   padding: 1px 8px;
   border-radius: var(--r-pill);
   background: var(--teal);
-  color: var(--ink); /* --teal is bright now; dark ink clears 4.5:1, light text no longer does */
+  color: var(--paper); /* dark ink clears 4.5:1 on the bright teal fill */
   font-size: 0.78rem;
   font-weight: 700;
   animation: dz-flash-up 1100ms var(--ease) both;
@@ -484,7 +483,7 @@
 }
 
 .dz-guess__sys-mark {
-  color: var(--brass);
+  color: var(--brass-deep);
 }
 
 .dz-guess__line--guessed {
@@ -498,7 +497,7 @@
   margin: -4px -8px;
   background: color-mix(in srgb, var(--brass) 16%, transparent);
   border-radius: var(--r-chip);
-  color: var(--brass);
+  color: var(--brass-deep);
   font-weight: 700;
 }
 
@@ -587,8 +586,12 @@
   font-size: clamp(2rem, 5vw, 2.8rem);
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: var(--brass);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  /* Plain --brass reads as near-invisible pale gold on this light card —
+     confirmed by screenshot, not just contrast math. A darker, richer
+     bronze (well past --brass-deep) plus the shadow it already had for
+     depth actually reads on the light felt-backed card. */
+  color: color-mix(in srgb, var(--brass-deep) 85%, black);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
   text-align: center;
 }
 
@@ -710,7 +713,7 @@
 }
 
 .dz-podium__slot--1 .dz-podium__place {
-  color: var(--brass);
+  color: var(--brass-deep);
   font-size: 1rem;
 }
 
@@ -725,7 +728,7 @@
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--brass-deep);
 }
 
 .dz-podium__score {

@@ -44,7 +44,7 @@
 }
 
 .win-screen__banner-glyph {
-  color: var(--brass);
+  color: var(--brass-deep);
 }
 
 .win-screen--wolves .win-screen__banner-glyph {
@@ -92,7 +92,7 @@
 .win-screen__team-crown {
   font-size: 0.66rem;
   letter-spacing: 0.1em;
-  color: var(--ink);
+  color: var(--paper);
   background: var(--brass);
   border-radius: var(--r-pill);
   padding: 1px 7px;
@@ -133,7 +133,7 @@
   gap: 3px;
   flex: none;
   font-size: 0.72rem;
-  color: var(--brass);
+  color: var(--brass-deep);
 }
 
 @media (max-width: 768px) {

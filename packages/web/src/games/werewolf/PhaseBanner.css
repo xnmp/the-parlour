@@ -6,7 +6,10 @@
   gap: var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
   border-radius: var(--r-panel);
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  /* Deliberately solid rather than a faint tint: the banner reads as a
+     lantern-lit signpost that stays legible whether the village floor
+     behind it is the bright day felt or the deep-indigo night. */
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
   border: 1px solid var(--hair);
   box-shadow: var(--shadow-1);
   overflow: hidden;
@@ -44,11 +47,12 @@
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--brass-deep);
 }
 
 .phase-banner__title {
   font-size: 1.3rem;
+  color: var(--paper);
 }
 
 .phase-banner__caption {
