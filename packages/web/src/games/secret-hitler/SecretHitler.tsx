@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Action, Ballot, Phase, View } from '@parlour/games/secret-hitler/engine.js';
 import type { GameUIProps } from '../registry';
+import { useAmbient } from '../../lib/ambient';
 import { BallotBoard } from './BallotBoard';
 import { ElectionPanel } from './ElectionPanel';
 import { PHASE_LABEL, nameOf } from './helpers';
@@ -34,6 +35,10 @@ export default function SecretHitler(props: GameUIProps) {
   const view = props.view as View;
   const send = props.send as (action: Action) => void;
   const you = props.you;
+
+  // Only Hitler sees the room turn ominous — a private jolt of dread nobody
+  // else at the table shares. (Cleared at game end, when roles are public.)
+  useAmbient(view.yourRole === 'hitler' && !view.winner ? 'hitler' : null);
 
   // Reset the "how did I vote" memory whenever a new chancellor is nominated.
   const [voteSession, setVoteSession] = useState<string | null>(view.chancellorNominee);

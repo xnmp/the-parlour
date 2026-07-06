@@ -7,6 +7,7 @@ import { Chat } from '../components/Chat';
 import { GameIcon } from '../components/GameIcon';
 import { PlayerChip } from '../components/PlayerChip';
 import { gameUIs } from '../games/registry';
+import { useAmbientValue } from '../lib/ambient';
 import { gameMetas } from '../lib/metas';
 import type { GameState, MatchResult } from '../net/reducer';
 import { connection } from '../net/connection';
@@ -115,6 +116,7 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
     setPocketed(true);
   };
 
+  const ambient = useAmbientValue();
   const showChat = !(playing && entry.hideShellChat);
   const showMembers = !playing;
   const showAside = showChat || showMembers;
@@ -140,6 +142,7 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
 
   return (
     <div className={`room view-enter ${showAside ? '' : 'room--wide'}`}>
+      {ambient && <div className="ambient-backdrop" data-ambient={ambient} aria-hidden="true" />}
       <div className="room-bar">
         <div className="room-bar__id">
           <GameIcon gameId={lobby.gameId} size={32} />

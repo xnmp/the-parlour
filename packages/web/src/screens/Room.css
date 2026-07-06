@@ -4,6 +4,46 @@
   gap: var(--sp-5);
 }
 
+/* Role-reactive backdrop — a fixed atmosphere layer that fills the margins
+   around the (still-light, still-readable) game panels. Set per-viewer by a
+   game UI via the ambient store; the mood is private to whoever it's for. */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* above the body's confetti bg, behind all room content */
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  animation: ambient-fade-in 1.4s var(--ease) both;
+}
+.ambient-backdrop::after {
+  /* Gentle darkening at the very edges so foreground cards lift off the
+     dramatic art without turning the whole page dark. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.45) 100%);
+}
+.ambient-backdrop[data-ambient='hitler'] {
+  background-image: url('/art/bg/hitler.png');
+}
+.ambient-backdrop[data-ambient='night'] {
+  background-image: url('/art/bg/night.png');
+}
+@keyframes ambient-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop {
+    animation: none;
+  }
+}
+
 /* Room bar */
 .room-bar {
   display: flex;
