@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import type { PieceColor, PieceType } from './moves';
 
 /**
@@ -22,7 +22,7 @@ const SHAPES: Record<PieceType, ReactElement> = {
       <path
         d="M27 33c.3-5.6-1.4-8.7-5-10 2.6-2.6 3.2-6.7.6-9.6-1.4-1.5-3.6-1.6-4.8-.3l-3.7 4.3c-1 1.2-.9 2.7.3 3.5l-1.8 2.4c-.9 1.3.1 2.9 1.7 2.6l1-.2-.2 7.3z"
       />
-      <circle cx="19.6" cy="16.4" r="1" fill="var(--ink-2)" />
+      <circle cx="19.6" cy="16.4" r="1" fill="var(--piece-stroke)" />
       {BASE}
     </>
   ),
@@ -70,8 +70,11 @@ interface PieceGlyphProps {
 
 /** A single piece, in its own color, at whatever size the container gives it. */
 export function PieceGlyph({ type, color, className }: PieceGlyphProps) {
-  const fill = color === 'w' ? 'var(--paper)' : 'var(--ink)';
-  const stroke = color === 'w' ? 'var(--ink-2)' : 'var(--paper-dim)';
+  // --ink*/--paper* now hold LIGHT/DARK values respectively (theme flip), so
+  // white pieces fill from the ink family and black pieces from the paper
+  // family — the inverse of the token names' old (dark-theme) polarity.
+  const fill = color === 'w' ? 'var(--ink-2)' : 'var(--paper)';
+  const stroke = color === 'w' ? 'var(--paper-dim)' : 'var(--ink-3)';
   return (
     <svg
       className={className}
@@ -79,7 +82,7 @@ export function PieceGlyph({ type, color, className }: PieceGlyphProps) {
       width="100%"
       height="100%"
       aria-hidden="true"
-      style={{ display: 'block' }}
+      style={{ display: 'block', '--piece-stroke': stroke } as CSSProperties}
     >
       <g fill={fill} stroke={stroke} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round">
         {SHAPES[type]}

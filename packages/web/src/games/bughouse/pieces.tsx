@@ -21,8 +21,11 @@ interface PieceGlyphProps {
 
 /** A single hand-drawn chess piece — the same shape used on the board and in pockets. */
 export function PieceGlyph({ piece, color, size = 40, className }: PieceGlyphProps) {
-  const fill = color === 'w' ? 'var(--paper)' : 'var(--ink-2)';
-  const stroke = color === 'w' ? 'var(--ink)' : 'var(--paper)';
+  // --ink*/--paper* now hold LIGHT/DARK values respectively (theme flip), so
+  // white pieces fill from the ink family and black pieces from the paper
+  // family — the inverse of the token names' old (dark-theme) polarity.
+  const fill = color === 'w' ? 'var(--ink-2)' : 'var(--paper)';
+  const stroke = color === 'w' ? 'var(--paper-dim)' : 'var(--ink-3)';
   return (
     <svg
       viewBox="0 0 45 45"

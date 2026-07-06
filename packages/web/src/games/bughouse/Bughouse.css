@@ -2,8 +2,10 @@
    Square colors are derived tints of existing theme tokens (no new globals). */
 
 .bh {
-  --bh-light: color-mix(in srgb, var(--paper) 88%, var(--brass) 12%);
-  --bh-dark: color-mix(in srgb, var(--felt) 60%, var(--ink) 40%);
+  /* Explicit party two-tone, matching the chess/chess4 boards — do NOT
+     derive from --paper/--ink/--felt directly, they're light surfaces now. */
+  --bh-light: color-mix(in srgb, var(--ink) 70%, var(--brass) 30%);
+  --bh-dark: color-mix(in srgb, var(--brass-deep) 78%, var(--paper) 22%);
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -284,7 +286,8 @@ button.bh__square:hover:not(:disabled) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  /* Dimming scrim — needs to be dark regardless of theme. */
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
   border-radius: 6px;
   z-index: 5;
 }

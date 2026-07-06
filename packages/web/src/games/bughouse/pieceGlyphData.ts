@@ -50,8 +50,11 @@ export const EYE = { cx: 27, cy: 17.5, r: 1 };
 
 /** Renders a piece as a raw SVG markup string (for the ghost DOM clone during the pocket-slide flourish). */
 export function pieceSvgMarkup(piece: PieceType, color: PieceColor, size: number): string {
-  const fill = color === 'w' ? 'var(--paper)' : 'var(--ink-2)';
-  const stroke = color === 'w' ? 'var(--ink)' : 'var(--paper)';
+  // --ink*/--paper* now hold LIGHT/DARK values respectively (theme flip), so
+  // white pieces fill from the ink family and black pieces from the paper
+  // family — the inverse of the token names' old (dark-theme) polarity.
+  const fill = color === 'w' ? 'var(--ink-2)' : 'var(--paper)';
+  const stroke = color === 'w' ? 'var(--paper-dim)' : 'var(--ink-3)';
   const heads = (HEAD_CIRCLES[piece] ?? [])
     .map((c) => `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" />`)
     .join('');

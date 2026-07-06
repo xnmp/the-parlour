@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { PlayerChip } from '../../components/PlayerChip';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
+import './Bughouse.css';
 import {
   boardTestId,
   findKingSquare,

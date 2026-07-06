@@ -10,8 +10,10 @@
   --c4-green: #4f8f5b;
   --c4-gray: #6f6a5c;
 
-  --c4-sq-light: color-mix(in srgb, var(--paper) 88%, var(--brass) 12%);
-  --c4-sq-dark: color-mix(in srgb, var(--ink-2) 68%, var(--brass-deep) 20%);
+  /* Explicit party two-tone, matching chess/bughouse — do NOT derive from
+     --paper/--ink/--felt directly, they're light surfaces now. */
+  --c4-sq-light: color-mix(in srgb, var(--ink) 70%, var(--brass) 30%);
+  --c4-sq-dark: color-mix(in srgb, var(--brass-deep) 78%, var(--paper) 22%);
 
   display: flex;
   flex-direction: column;
@@ -174,17 +176,20 @@
   grid-template-columns: repeat(14, 1fr);
   grid-template-rows: repeat(14, 1fr);
   gap: 1px;
+  /* Mint felt table with a soft light spotlight — no dark vignette (--felt
+     is light mint now, so a hardcoded dark-green mix would render as a
+     muddy blob rather than a highlight). */
   background: var(--felt);
   background-image: radial-gradient(
     circle at 50% 38%,
-    color-mix(in srgb, var(--felt) 55%, #3f6f5c) 0%,
-    var(--felt) 65%
+    color-mix(in srgb, var(--felt) 65%, white) 0%,
+    var(--felt) 70%
   );
   border: 1px solid var(--ink-3);
   border-radius: var(--r-panel);
   padding: var(--sp-2);
   box-shadow:
-    inset 0 0 50px rgba(0, 0, 0, 0.35),
+    inset 0 0 30px color-mix(in srgb, var(--paper) 12%, transparent),
     var(--shadow-2);
 }
 
@@ -265,8 +270,11 @@
   font-family: var(--serif);
   font-variant-numeric: oldstyle-nums;
   font-size: 0.55rem;
-  color: color-mix(in srgb, var(--ink) 55%, var(--paper-dim));
-  opacity: 0.8;
+  /* One color has to work on both light and dark squares: a mid taupe blend
+     of the dark-ink and light-ink families, rather than pure --ink (which
+     is now a light surface value and would wash out on light squares). */
+  color: color-mix(in srgb, var(--paper-dim) 55%, var(--ink-3) 45%);
+  opacity: 0.85;
   pointer-events: none;
 }
 

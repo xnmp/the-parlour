@@ -6,8 +6,11 @@
 }
 
 .board {
-  --board-light: color-mix(in srgb, var(--paper) 88%, var(--brass) 12%);
-  --board-dark: color-mix(in srgb, var(--felt) 78%, var(--ink) 22%);
+  /* Explicit party two-tone: warm ivory light squares, caramel-amber dark
+     squares. Do NOT derive from --paper/--ink/--felt directly — those tokens
+     now hold LIGHT surface values, so a naive mix renders inverted. */
+  --board-light: color-mix(in srgb, var(--ink) 70%, var(--brass) 30%);
+  --board-dark: color-mix(in srgb, var(--brass-deep) 78%, var(--paper) 22%);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -82,12 +85,14 @@
   width: 28%;
   height: 28%;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  /* Dark dot — needs more opacity to read on the caramel dark square. */
+  background: color-mix(in srgb, var(--paper) 42%, transparent);
   pointer-events: none;
 }
 
 .square--light .square__hint {
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  /* Lighter background under it, so less opacity is needed for the same read. */
+  background: color-mix(in srgb, var(--paper) 34%, transparent);
 }
 
 .square__hint--capture {
@@ -107,11 +112,11 @@
 }
 
 .square--light .square__coord {
-  color: var(--ink-2);
+  color: var(--paper-dim);
 }
 
 .square--dark .square__coord {
-  color: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: color-mix(in srgb, var(--ink-3) 85%, transparent);
 }
 
 .square__coord--rank {
@@ -173,7 +178,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  /* Dimming scrim — needs to be dark regardless of theme, so it derives from
+     --paper (the dark ink token), not --ink (now a light surface). */
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
   border-radius: var(--r-panel);
   animation: view-fade var(--fade) var(--ease) both;
   z-index: 5;
