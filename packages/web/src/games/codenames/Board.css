@@ -6,6 +6,10 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   padding: var(--sp-4);
+  /* Size word text off the board's OWN width, not the viewport — the room's
+     chat sidebar makes the board far narrower than the page, so vw units
+     overflowed the cards. */
+  container-type: inline-size;
   /* Bright mint felt table — a light, festive spotlight at center instead of
      the old dark vignette. */
   background: var(--felt);
