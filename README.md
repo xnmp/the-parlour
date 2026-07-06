@@ -67,3 +67,12 @@ who legitimately sees it, then act — no seed math, no cheating.
 Art: generated with Nano Banana (Gemini) in a single riso/vintage
 board-game-box style; palette is "night carnival" — plum dark, candy
 accents, letterpress type, oldstyle numerals.
+
+## Attributions
+
+Fan-made, non-commercial implementations for playing with friends.
+Codenames is by Vlaada Chvátil (CGE); Secret Hitler by Goat, Wolf &
+Cabbage (CC BY-NC-SA 4.0); Hanabi and 7 Wonders by Antoine Bauza;
+Tetris is a trademark of The Tetris Company; Drawasaurus and Gartic
+Phone inspired the drawing games. All rights belong to their owners —
+if you're a rights holder and want something changed, open an issue.
