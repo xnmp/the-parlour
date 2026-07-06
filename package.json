@@ -9,9 +9,9 @@
     "typecheck": "tsc -b packages/shared packages/games packages/server packages/web",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "npm run dev --workspace @parlour/server & npm run dev --workspace @parlour/web & wait",
-    "build": "npm run build --workspace @parlour/web",
-    "start": "npm run build && node --import tsx packages/server/src/main.ts",
+    "dev": "NODE_OPTIONS=--max-old-space-size=1024 bun run --filter @parlour/server dev & NODE_OPTIONS=--max-old-space-size=1024 bun run --filter @parlour/web dev & wait",
+    "build": "bun run --filter @parlour/web build",
+    "start": "bun run build && node --import tsx packages/server/src/main.ts",
     "e2e": "playwright test"
   },
   "devDependencies": {
