@@ -1,24 +1,25 @@
 /* The Parlour — visual foundation.
-   Night carnival at a members' club: deep plum night, candy accents,
-   letterpress craft. Fun first, but never sloppy. */
+   Daytime confetti party: bright cream light, candy pops, puffy cards.
+   Token roles are unchanged — --ink* = surfaces, --paper* = text — only the
+   VALUES flipped light so the whole app cascades. Fun first, never sloppy. */
 
 :root {
-  /* Palette — plum night + candy set */
-  --ink: #1a1226;
-  --ink-2: #251a36;
-  --ink-3: #322447;
-  --paper: #f7eedd;
-  --paper-dim: #bfae9e;
-  --brass: #ffb938;
-  --brass-deep: #d18f14;
-  --coral: #ff5d73;
-  --teal: #3ecfa2;
-  --felt: #2e6b4f;
+  /* Palette — light party. --ink* now reads light (surfaces), --paper* dark (ink). */
+  --ink: #fff4e9;        /* page — warm sunny cream */
+  --ink-2: #ffffff;      /* raised cards — bright white pop */
+  --ink-3: #f5e7d6;      /* wells / insets — deeper cream */
+  --paper: #33263f;      /* primary text — deep grape ink */
+  --paper-dim: #6e6079;  /* secondary text — muted grape */
+  --brass: #ffb838;      /* sunshine — fills/accents */
+  --brass-deep: #c47f10; /* brass as text on light */
+  --coral: #ff4f6d;      /* punchy party pink-red */
+  --teal: #14b58f;       /* vivid mint */
+  --felt: #d7f0df;       /* game tables — soft mint (was dark green) */
   /* Extra candy hues — per-game accents, confetti, charts */
-  --cobalt: #5b8cff;
-  --grape: #b07ef2;
-  --lemon: #ffe066;
-  --tangerine: #ff9f43;
+  --cobalt: #4b7bec;
+  --grape: #9b5de5;
+  --lemon: #ffcf33;
+  --tangerine: #ff922b;
 
   /* Type */
   --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
@@ -41,17 +42,17 @@
   --r-chip: 9px 11px 8px 10px;
   --r-pill: 999px;
 
-  /* Elevation */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 6px 22px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(247, 238, 221, 0.04) inset;
-  --shadow-lift: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* Elevation — soft, warm, puffy; white top-highlight for the candy look. */
+  --shadow-1: 0 1px 2px rgba(51, 38, 63, 0.1);
+  --shadow-2: 0 8px 24px rgba(51, 38, 63, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow-lift: 0 16px 36px rgba(51, 38, 63, 0.17);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
   --fade: 120ms;
 
-  --hair: rgba(247, 238, 221, 0.1);
-  --hair-strong: rgba(247, 238, 221, 0.16);
+  --hair: rgba(51, 38, 63, 0.12);
+  --hair-strong: rgba(51, 38, 63, 0.2);
 }
 
 *,
@@ -70,8 +71,9 @@ body {
   margin: 0;
   color: var(--paper);
   background-color: var(--ink);
-  /* Subtle repeating noise, ≲4% — baked into the SVG's own opacity. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  /* Festive confetti specks scattered on the cream — tiny candy dots, low
+     opacity so it reads as texture, not clutter. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg opacity='0.5'%3E%3Ccircle cx='18' cy='24' r='3' fill='%23ff4f6d'/%3E%3Ccircle cx='92' cy='16' r='2.5' fill='%234b7bec'/%3E%3Crect x='60' y='40' width='5' height='5' rx='1' fill='%2314b58f' transform='rotate(20 62 42)'/%3E%3Ccircle cx='34' cy='70' r='2.5' fill='%239b5de5'/%3E%3Crect x='100' y='78' width='5' height='5' rx='1' fill='%23ffb838' transform='rotate(-15 102 80)'/%3E%3Ccircle cx='74' cy='96' r='3' fill='%23ff922b'/%3E%3Ccircle cx='12' cy='104' r='2' fill='%23ffcf33'/%3E%3C/g%3E%3C/svg%3E");
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
@@ -99,7 +101,7 @@ textarea {
 }
 
 a {
-  color: var(--brass);
+  color: var(--brass-deep);
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
