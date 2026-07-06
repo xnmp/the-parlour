@@ -4,6 +4,7 @@
    VALUES flipped light so the whole app cascades. Fun first, never sloppy. */
 
 :root {
+  color-scheme: light; /* deliberate light design — no browser dark inversion */
   /* Palette — light party. --ink* now reads light (surfaces), --paper* dark (ink). */
   --ink: #fff4e9;        /* page — warm sunny cream */
   --ink-2: #ffffff;      /* raised cards — bright white pop */
