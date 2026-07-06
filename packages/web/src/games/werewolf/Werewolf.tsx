@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Action, View } from '@parlour/games/werewolf/engine.js';
+import { useAmbient } from '../../lib/ambient';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { Chronicle } from './Chronicle';
@@ -30,6 +31,9 @@ export default function Werewolf(props: GameUIProps) {
   const alive = youEntry?.alive ?? false;
   const role = view.you?.role ?? null;
   const canAct = you !== null && alive && view.phase !== 'ended';
+
+  // The whole table slips into a moonlit village while night falls.
+  useAmbient(view.phase === 'night' ? 'night' : null);
 
   // Narration-driven sound cues. Lines already on screen at mount are
   // skipped (the shell plays its own `gameStarted` chime); wins are handled

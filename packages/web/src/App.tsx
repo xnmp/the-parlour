@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { Mark } from './components/Mark';
 import { Toaster } from './components/Toast';
+import { AmbientBackdrop } from './lib/ambient';
 import { useStore } from './hooks/useStore';
 import { connection } from './net/connection';
 import { Landing } from './screens/Landing';
@@ -77,6 +78,7 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <AmbientBackdrop />
       <Header status={store.status} />
       <div className="app-main">{screen}</div>
       <Toaster error={store.lastError} onDismiss={connection.dismissError} />
