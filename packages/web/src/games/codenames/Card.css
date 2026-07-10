@@ -201,3 +201,44 @@
     display: none;
   }
 }
+
+/* Reduced motion: the global theme.css rule zeroes the 3D rotation's
+   duration but the flip still runs through the same rotateY transform —
+   at ~0ms that can paint a stray mid-rotation (edge-on) frame instead of
+   a clean cut. Replace the 3D flip with a plain opacity crossfade so the
+   card always reads as either front or back, never mid-turn. */
+@media (prefers-reduced-motion: reduce) {
+  .cn-card__inner {
+    transform: none;
+  }
+
+  .cn-card--revealed .cn-card__inner {
+    transform: none;
+  }
+
+  .cn-card__front,
+  .cn-card__back {
+    transform: none;
+    backface-visibility: visible;
+  }
+
+  .cn-card__front {
+    opacity: 1;
+  }
+
+  .cn-card__back {
+    opacity: 0;
+  }
+
+  .cn-card--revealed .cn-card__front {
+    opacity: 0;
+  }
+
+  .cn-card--revealed .cn-card__back {
+    opacity: 1;
+  }
+
+  .cn-card--assassin.cn-card--revealed .cn-card__inner {
+    animation: none;
+  }
+}

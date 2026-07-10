@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
+import { GameIcon } from '../components/GameIcon';
 import { Mark } from '../components/Mark';
+import { orderedGameIds } from '../lib/metas';
 import { generateName } from '../lib/names';
 import { playSound } from '../lib/sound';
 import './Landing.css';
@@ -92,6 +94,18 @@ export function Landing({ initialName, onEnter }: LandingProps) {
           Step inside
         </Button>
       </form>
+
+      <div className="landing__teaser" aria-hidden="true">
+        {orderedGameIds.map((id, i) => (
+          <span
+            key={id}
+            className="landing__teaser-icon"
+            style={{ '--i': i } as React.CSSProperties}
+          >
+            <GameIcon gameId={id} size={32} />
+          </span>
+        ))}
+      </div>
 
       <p className="landing__foot">A late-night members' club for games.</p>
     </div>

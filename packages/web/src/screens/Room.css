@@ -30,6 +30,72 @@
 .ambient-backdrop[data-ambient='night'] {
   background-image: url('/art/bg/night.png');
 }
+
+/* The quiet default backdrop during play — a hushed parlour behind whatever
+   game is on the table. Kept low-opacity so foreground panels stay readable;
+   any game that raises its own mood (night, danger, …) overrides it. */
+.ambient-backdrop[data-ambient='room'] {
+  background-image: url('/art/bg/room.png');
+  opacity: 0.42;
+}
+.ambient-backdrop[data-ambient='room']::after {
+  /* Softer vignette than the dramatic ambients — this one is always on. */
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* CSS-wash ambients — no art file, just atmosphere. */
+
+/* Tetris: your stack is running high — the room's edges heat up and breathe. */
+.ambient-backdrop[data-ambient='danger'] {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 38%,
+    rgba(198, 40, 40, 0.28) 78%,
+    rgba(140, 16, 16, 0.5) 100%
+  );
+  animation:
+    ambient-fade-in 0.6s var(--ease) both,
+    ambient-danger-breathe 1.6s ease-in-out 0.6s infinite;
+}
+
+@keyframes ambient-danger-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Codenames: the assassin card — the lights go out for a beat. */
+.ambient-backdrop[data-ambient='assassin'] {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(12, 8, 18, 0.18) 0%,
+    rgba(12, 8, 18, 0.55) 62%,
+    rgba(5, 3, 9, 0.82) 100%
+  );
+  animation: ambient-fade-in 0.35s ease-out both;
+}
+
+/* Hanabi finale: a deep night sky for the fireworks to bloom against. */
+.ambient-backdrop[data-ambient='nightsky'] {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 78% 14%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 62% 34%, rgba(255, 246, 214, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 30% 10%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 88% 42%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 45% 18%, rgba(214, 231, 255, 0.65), transparent 60%),
+    linear-gradient(180deg, #141a3a 0%, #232a54 55%, #3a3564 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop[data-ambient='danger'] {
+    animation: none;
+  }
+}
 @keyframes ambient-fade-in {
   from {
     opacity: 0;
@@ -268,11 +334,12 @@
 }
 
 .stage__share .mono {
-  color: var(--brass);
+  /* brass-deep, not raw brass: readable as text on the light stage */
+  color: var(--brass-deep);
   letter-spacing: 0.16em;
 }
 
-/* Result banner */
+/* Result banner — settles onto the table rather than blinking into place. */
 .result {
   width: 100%;
   padding: var(--sp-4);
@@ -280,17 +347,43 @@
   background: var(--ink-2);
   border: 1px solid var(--hair-strong);
   text-align: center;
+  animation: result-in 320ms var(--ease) both;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
 }
 
 .result--win {
   border-color: color-mix(in srgb, var(--brass) 55%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 30%, transparent);
+  animation:
+    result-in 320ms var(--ease) both,
+    win-glow 1.6s ease-out 240ms 1;
+}
+
+@keyframes win-glow {
+  0% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 30%, transparent);
+  }
+  30% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brass) 55%, transparent),
+      0 0 32px color-mix(in srgb, var(--brass) 50%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 30%, transparent);
+  }
 }
 
 .result__title {
   font-family: var(--serif);
   font-size: 1.3rem;
-  color: var(--brass);
+  /* --brass as text on the white card fails AA; the deep mix keeps the hue. */
+  color: var(--brass-deep);
 }
 
 .result__summary {
@@ -321,18 +414,59 @@
   box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
 }
 
-.dealing__spinner {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid color-mix(in srgb, var(--brass) 30%, transparent);
-  border-top-color: var(--brass);
-  animation: dealing-spin 0.9s linear infinite;
+/* Skeleton: three card silhouettes fanned on the felt, each shimmering in
+   turn like cards being dealt. */
+.dealing__deal {
+  display: flex;
+  gap: var(--sp-3);
 }
-
-@keyframes dealing-spin {
-  to {
-    transform: rotate(360deg);
+.dealing__card {
+  width: 52px;
+  height: 74px;
+  border-radius: var(--r-chip);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--ink-2) 88%, transparent) 30%,
+    color-mix(in srgb, var(--brass) 22%, var(--ink-2)) 50%,
+    color-mix(in srgb, var(--ink-2) 88%, transparent) 70%
+  );
+  background-size: 220% 100%;
+  border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+  box-shadow: var(--shadow-1);
+  animation:
+    dealing-shimmer 1.5s ease-in-out infinite,
+    dealing-deal-in 0.5s var(--ease) both;
+}
+.dealing__card:nth-child(1) {
+  transform: rotate(-6deg);
+  animation-delay: 0s, 0ms;
+}
+.dealing__card:nth-child(2) {
+  animation-delay: 0.2s, 90ms;
+}
+.dealing__card:nth-child(3) {
+  transform: rotate(6deg);
+  animation-delay: 0.4s, 180ms;
+}
+@keyframes dealing-shimmer {
+  0%,
+  100% {
+    background-position: 130% 0;
+  }
+  50% {
+    background-position: -30% 0;
+  }
+}
+@keyframes dealing-deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dealing__card {
+    animation: none;
+    background-position: 50% 0;
   }
 }
 

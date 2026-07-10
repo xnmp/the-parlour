@@ -243,3 +243,18 @@
     height: 46px;
   }
 }
+
+/* Reduced motion: the global theme.css rule zeroes animation-duration but
+   still runs the keyframes, so a transform animation whose 0% differs from
+   its resting state (settle scales up from 0.85, capture scales up from
+   0.6) can paint that starting frame before snapping — pieces would flash
+   small/faded for a frame. Kill the animation outright and apply the
+   resting transform/opacity directly. */
+@media (prefers-reduced-motion: reduce) {
+  .piece--settle,
+  .piece--capture {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}

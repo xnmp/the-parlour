@@ -529,3 +529,22 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Reduced motion: the global theme.css rule zeroes animation-duration but
+   still runs the keyframes, so a transform animation whose 0% differs from
+   its resting state (tomb-in slides+fades in, capture-pop scales up from
+   1) can paint that starting frame before snapping — the piece/tombstone
+   would flash small/faded for a frame. Kill the animation outright and
+   apply the resting transform/opacity directly. */
+@media (prefers-reduced-motion: reduce) {
+  .chess4-tomb {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .chess4-piece--pop {
+    animation: none;
+    transform: scale(1);
+  }
+}

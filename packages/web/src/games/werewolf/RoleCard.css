@@ -100,6 +100,28 @@
   border-color: color-mix(in srgb, var(--brass) 45%, transparent);
 }
 
+/* One-shot "your card has been dealt" flourish: a brief settle pulse with a
+   warm glow ring, fired once when `role` first becomes known. Lives on the
+   button itself (not __inner) so it never fights the flip's rotateY. */
+.role-card--dealt {
+  animation: role-card-deal 560ms var(--ease) both;
+}
+
+@keyframes role-card-deal {
+  0% {
+    transform: scale(0.92) rotate(-3deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 0%, transparent);
+  }
+  55% {
+    transform: scale(1.035) rotate(1.5deg);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--brass) 35%, transparent);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 0%, transparent);
+  }
+}
+
 .role-card--empty {
   padding: var(--sp-5);
   border-radius: var(--r-card);
@@ -117,5 +139,9 @@
 @media (prefers-reduced-motion: reduce) {
   .role-card__inner {
     transition: none;
+  }
+
+  .role-card--dealt {
+    animation: none;
   }
 }

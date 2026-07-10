@@ -53,6 +53,17 @@ describe('reduce — lobbies & rooms', () => {
     expect(s.lobbies).toEqual(summaries);
   });
 
+  it('lobbiesLoaded starts false, flips true on the first lobbies message, and stays true (even when the list is empty)', () => {
+    expect(initialState.lobbiesLoaded).toBe(false);
+    const withLobbies = reduce(initialState, server({ type: 'lobbies', lobbies: [
+      { id: 'L1', code: 'WXYZ', gameId: 'chess', hostName: 'Me', seatedCount: 1, maxPlayers: 2, status: 'open' },
+    ] }));
+    expect(withLobbies.lobbiesLoaded).toBe(true);
+    const afterEmpty = reduce(withLobbies, server({ type: 'lobbies', lobbies: [] }));
+    expect(afterEmpty.lobbiesLoaded).toBe(true);
+    expect(afterEmpty.lobbies).toEqual([]);
+  });
+
   it('appends chat lines in order once in a lobby', () => {
     let s = inLobbyWithChat();
     s = reduce(s, server({ type: 'chat', message: chatMsg('again') }));
@@ -131,18 +142,23 @@ describe('reduce — game lifecycle', () => {
 });
 
 describe('reduce — errors', () => {
-  it('error sets lastError with a monotonic id', () => {
+  it('error sets toast (tone error) with a monotonic id', () => {
     const s1 = reduce(initialState, server({ type: 'error', code: 'no-such-lobby', message: 'That door code opens nothing.' }));
-    expect(s1.lastError).toMatchObject({ id: 1, code: 'no-such-lobby' });
+    expect(s1.toast).toMatchObject({ id: 1, tone: 'error', code: 'no-such-lobby' });
     const s2 = reduce(s1, server({ type: 'error', code: 'lobby-full', message: 'Full up.' }));
-    expect(s2.lastError?.id).toBe(2);
+    expect(s2.toast?.id).toBe(2);
   });
 
-  it('dismissError clears only the matching toast', () => {
+  it('dismissToast clears only the matching toast', () => {
     const s1 = reduce(initialState, server({ type: 'error', code: 'bad-request', message: 'nope' }));
-    const id = s1.lastError!.id;
-    expect(reduce(s1, { t: 'dismissError', id: id + 99 })).toBe(s1); // mismatch → no change
-    expect(reduce(s1, { t: 'dismissError', id }).lastError).toBeNull();
+    const id = s1.toast!.id;
+    expect(reduce(s1, { t: 'dismissToast', id: id + 99 })).toBe(s1); // mismatch → no change
+    expect(reduce(s1, { t: 'dismissToast', id }).toast).toBeNull();
+  });
+
+  it('a local toast action sets a non-error toast', () => {
+    const s1 = reduce(initialState, { t: 'toast', tone: 'success', message: 'Back at the table.' });
+    expect(s1.toast).toMatchObject({ id: 1, tone: 'success', message: 'Back at the table.' });
   });
 });
 

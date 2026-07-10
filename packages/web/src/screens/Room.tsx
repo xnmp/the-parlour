@@ -7,6 +7,7 @@ import { Chat } from '../components/Chat';
 import { GameIcon } from '../components/GameIcon';
 import { PlayerChip } from '../components/PlayerChip';
 import { gameUIs } from '../games/registry';
+import { useAmbientBase } from '../lib/ambient';
 import { gameMetas } from '../lib/metas';
 import type { GameState, MatchResult } from '../net/reducer';
 import { connection } from '../net/connection';
@@ -81,10 +82,18 @@ function ResultBanner({
 }
 
 function Dealing({ label }: { label: string }) {
+  // A felt-table skeleton rather than a bare spinner: three card silhouettes
+  // dealt out with a staggered shimmer, so the wait reads as "the table's
+  // being set" instead of "something is loading". Decorative — the live
+  // status is the in-voice copy below (role=status on the container).
   return (
-    <div className="dealing">
-      <span className="dealing__spinner" aria-hidden="true" />
-      <p>{label}</p>
+    <div className="dealing" role="status" aria-live="polite">
+      <div className="dealing__deal" aria-hidden="true">
+        <span className="dealing__card" />
+        <span className="dealing__card" />
+        <span className="dealing__card" />
+      </div>
+      <p className="dealing__label">{label}</p>
     </div>
   );
 }
@@ -97,6 +106,12 @@ export function Room({ you, lobby, game, chat, result }: RoomProps) {
   const isHost = !!me?.isHost;
   const playing = lobby.status === 'playing';
   const gameReady = !!game && game.view !== null;
+
+  // A quiet default backdrop while a game is in play, so the 8 games that
+  // don't raise their own dramatic mood aren't sitting on flat felt. Games
+  // that DO set an ambient (werewolf night, hitler, tetris danger, …)
+  // override this base automatically — see lib/ambient two-layer store.
+  useAmbientBase(playing ? 'room' : null);
 
   const youPlaying = useMemo<string | null>(() => {
     if (!youId || !game) return null;

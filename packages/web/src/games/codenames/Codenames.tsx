@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { Action, View } from '@parlour/games/codenames/engine.js';
-import type { CardColor, Team } from '@parlour/games/codenames/types.js';
+import { useAmbient } from '../../lib/ambient';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { Board } from './Board';
-import { sortBySeat } from './lib';
+import { sortBySeat, soundsForViewChange } from './lib';
 import { TeamPanel } from './TeamPanel';
 import { TurnPanel } from './TurnPanel';
 import { WinnerBanner } from './WinnerBanner';
@@ -19,25 +19,23 @@ export default function Codenames(props: GameUIProps) {
   const view = props.view as View;
   const send = (action: Action): void => props.send(action);
 
-  // Kept fresh every render so the event subscription below (mounted once)
-  // always judges a reveal against the viewer's *current* team.
-  const yourTeamRef = useRef<Team | null>(view.yourTeam);
-  yourTeamRef.current = view.yourTeam;
+  // Sound cue for board reveals — keeps the guess's meaning for this viewer:
+  // chime for your agents, womp for the other team's, a paper-flick for
+  // bystanders, an ominous 'dread' swell the moment the assassin turns up.
+  // Pure diff lives in lib.ts; see soundsForViewChange.
+  const prevView = useRef<View | undefined>(undefined);
+  useEffect(() => {
+    for (const sound of soundsForViewChange(prevView.current, view, view.yourTeam)) {
+      playSound(sound);
+    }
+    prevView.current = view;
+  }, [view]);
 
-  const onEvent = props.onEvent;
-  useEffect(
-    () =>
-      onEvent((e) => {
-        if (e.type !== 'reveal') return;
-        const color = e.card as CardColor | undefined;
-        if (!color) return;
-        if (color === 'assassin') playSound('womp');
-        else if (color === 'bystander') playSound('tap');
-        else if (yourTeamRef.current && color === yourTeamRef.current) playSound('chime');
-        else playSound('womp');
-      }),
-    [onEvent],
-  );
+  // Once the assassin has been touched, the room goes dark for everyone —
+  // for the rest of this game. The card stays revealed in `view` for good,
+  // so this holds through the winner banner without any extra state.
+  const assassinRevealed = view.cards.some((c) => c.color === 'assassin');
+  useAmbient(assassinRevealed ? 'assassin' : null);
 
   const redSeats = sortBySeat(
     view.seats.filter((s) => s.team === 'red'),

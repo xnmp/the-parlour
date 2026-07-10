@@ -2,7 +2,15 @@
  * Pure presentation helpers — no rendering, no state. Kept separate from the
  * components so the phase/power/role vocabulary lives in one place.
  */
-import type { Phase, PowerType, PublicPlayer, Role } from '@parlour/games/secret-hitler/engine.js';
+import type {
+  Ballot,
+  Phase,
+  PowerType,
+  PublicPlayer,
+  Role,
+  View,
+} from '@parlour/games/secret-hitler/engine.js';
+import type { SoundName } from '../../lib/sound';
 
 /** In-voice label for the phase badge. */
 export const PHASE_LABEL: Record<Phase, string> = {
@@ -71,4 +79,70 @@ export function eligibleTargets(
   exclude: string[] = [],
 ): PublicPlayer[] {
   return players.filter((p) => p.alive && p.id !== actor && !exclude.includes(p.id));
+}
+
+/**
+ * Maps a `View` transition to the sounds it should cue. Pure — diffs two
+ * redacted views field-by-field, no rendering. Game end is deliberately
+ * excluded: the shell already plays a fanfare on `gameEnded`, and stacking a
+ * second cue on the same beat would violate the "one sound per moment" bar
+ * (see sound.ts's 80ms debounce).
+ *
+ * Ordered by narrative weight, most consequential first, then capped to the
+ * top two so a single action never stacks three cues (e.g. a failed
+ * election both reveals ballots and clunks the tracker forward — two beats,
+ * two sounds; that's fine). `prev === undefined` (the very first render) is
+ * always silent — there's nothing to have changed *from*.
+ */
+/**
+ * A stable, order-independent signature of a ballot set. The engine rebuilds
+ * `lastBallots` (a fresh array of fresh objects) on EVERY `view()` call, so a
+ * reference/identity comparison would report "changed" on every broadcast and
+ * fire the flip cue constantly. Comparing content instead means the cue fires
+ * only when the votes themselves change — i.e. a genuinely new election.
+ */
+export function ballotSignature(ballots: Ballot[] | null): string {
+  if (!ballots) return '';
+  return [...ballots]
+    .map((b) => `${b.voter}:${b.ja ? 1 : 0}`)
+    .sort()
+    .join('|');
+}
+
+export function soundsForViewChange(prev: View | undefined, next: View): SoundName[] {
+  if (!prev) return [];
+
+  const sounds: SoundName[] = [];
+
+  // A living player just went dead — an execution.
+  const executed = next.players.some((p) => {
+    const before = prev.players.find((pp) => pp.id === p.id);
+    return before?.alive === true && p.alive === false;
+  });
+  if (executed) sounds.push('womp');
+
+  // Exactly one of these can fire per turn (one policy enacted at a time).
+  if (next.enacted.fascist > prev.enacted.fascist) sounds.push('dread');
+  else if (next.enacted.liberal > prev.enacted.liberal) sounds.push('chime');
+
+  // Ballots revealed together — the simultaneous ja/nein flip. Compare by
+  // CONTENT, not reference: the engine hands us a new array identity every
+  // render, so `!==` would fire on every update once an election has happened.
+  const nextSig = ballotSignature(next.lastBallots);
+  if (next.lastBallots && nextSig !== ballotSignature(prev.lastBallots)) sounds.push('flip');
+
+  // The brass marker clunks forward only on a failed election (an increase);
+  // resets to 0 on a successful one are silent — no backward clunk.
+  if (next.electionTracker > prev.electionTracker) sounds.push('clunk');
+
+  // Freshly entering a presidential-power phase (investigate/peek/special
+  // election/execute prompt) — a fascist enactment often lands on the same
+  // transition (dread + tap), which is fine: two distinct beats, one cue each.
+  const enteringPower = prev.phase !== 'power' && next.phase === 'power' && next.pendingPower !== null;
+  if (enteringPower) sounds.push('tap');
+
+  // Cap at two simultaneous cues, most narratively important first —
+  // avoids ever stacking three (e.g. chaos: a policy auto-enacts *and*
+  // ballots from the failing election are still settling into view).
+  return sounds.slice(0, 2);
 }

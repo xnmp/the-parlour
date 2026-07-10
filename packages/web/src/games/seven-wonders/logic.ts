@@ -305,6 +305,30 @@ export function rankedScores(scores: readonly ScoreBreakdown[]): ScoreBreakdown[
   return [...scores].sort((a, b) => b.total - a.total || b.coins - a.coins);
 }
 
+/**
+ * Which category columns (0-based, out of `categoryCount`) newly start
+ * counting up as the scorecard's elapsed clock advances from `prevElapsedMs`
+ * to `nextElapsedMs` — a column "starts" the instant its `col * stepMs`
+ * threshold is crossed, matching `Scorecard`'s own `revealed(col)` check.
+ * Pure and DOM-free so it's unit-testable: silent on the initial render
+ * (`prevElapsedMs` undefined), silent when the clock hasn't moved, fires
+ * once per column per crossing — never per intermediate count-up tick.
+ */
+export function categoriesRevealedBetween(
+  prevElapsedMs: number | undefined,
+  nextElapsedMs: number,
+  categoryCount: number,
+  stepMs: number,
+): number[] {
+  if (prevElapsedMs === undefined || nextElapsedMs <= prevElapsedMs) return [];
+  const out: number[] = [];
+  for (let col = 0; col < categoryCount; col++) {
+    const threshold = col * stepMs;
+    if (threshold > prevElapsedMs && threshold <= nextElapsedMs) out.push(col);
+  }
+  return out;
+}
+
 // ── Log narration ───────────────────────────────────────────────────────────
 
 /** Format the structured engine log into in-voice narration lines. */

@@ -12,7 +12,13 @@ function openCount(lobbies: LobbySummary[], id: GameId): number {
   return lobbies.filter((l) => l.gameId === id && l.status === 'open').length;
 }
 
-export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
+export function LobbyBrowser({
+  lobbies,
+  lobbiesLoaded,
+}: {
+  lobbies: LobbySummary[];
+  lobbiesLoaded: boolean;
+}) {
   const [selected, setSelected] = useState<GameId | null>(null);
   const [visibility, setVisibility] = useState<LobbyVisibility>('public');
   const [code, setCode] = useState('');
@@ -151,7 +157,12 @@ export function LobbyBrowser({ lobbies }: { lobbies: LobbySummary[] }) {
             <h2 className="lobby-panel__title">Tonight's tables</h2>
             {openTables > 0 && <span className="lobby-panel__count oldstyle">{openTables}</span>}
           </div>
-          {lobbies.length === 0 ? (
+          {!lobbiesLoaded ? (
+            <p className="lobby__loading">
+              <span className="lobby__loading-spinner" aria-hidden="true" />
+              Reading the room…
+            </p>
+          ) : lobbies.length === 0 ? (
             <p className="lobby__empty">The parlour is quiet. Set a table and they will come.</p>
           ) : (
             <ul className="tables">

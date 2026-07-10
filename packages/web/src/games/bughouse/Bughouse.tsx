@@ -18,6 +18,7 @@ import {
   squaresForOrientation,
   turnTestId,
 } from './boardGeometry';
+import { enteredCheck } from './checkAlarm';
 import { canDropAt } from './dropRules';
 import { legalDestinations } from './legalMoves';
 import { flyPieceToPocket } from './pocketFlight';
@@ -357,6 +358,19 @@ export default function Bughouse(props: GameUIProps) {
 
   const yourBoard = yourBoardIdx != null ? view.boards[yourBoardIdx] : null;
   const canActNow = !ended && yourBoard != null && !yourBoard.frozen && yourBoard.turn === view.yourColor;
+
+  // Private warning shot: fires only for the player whose own king just
+  // entered check on their own board, once per transition. `board.check`
+  // is scoped to whoever's turn it is (chess.js semantics), so it's "you"
+  // only when it's also your move. Gating on `!ended` doubles as the cheap
+  // checkmate exclusion — the mating move also ends the whole match, so
+  // this reads as false and the shell's end sound covers it instead.
+  const youInCheck = !ended && yourBoard != null && yourBoard.check && yourBoard.turn === view.yourColor;
+  const prevYouInCheck = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (enteredCheck(prevYouInCheck.current, youInCheck)) playSound('womp');
+    prevYouInCheck.current = youInCheck;
+  }, [youInCheck]);
 
   function handleSquareClick(boardIdx: 0 | 1, square: string): void {
     if (ended || yourBoardIdx == null || boardIdx !== yourBoardIdx || !canActNow || yourBoard == null) return;

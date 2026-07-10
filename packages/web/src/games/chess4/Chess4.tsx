@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { Board } from './Board';
+import { enteredCheck } from './checkAlarm';
 import type { EliminationFlash } from './PlayersRail';
 import { PlayersRail } from './PlayersRail';
 import { PromotionPicker } from './PromotionPicker';
@@ -90,6 +91,20 @@ export default function Chess4(props: GameUIProps) {
       fanfarePlayed.current = false;
     }
   }, [view.status]);
+
+  // Private warning shot: fires only for the player whose own king just
+  // entered check, once per transition. `inCheck` is per-army already (this
+  // engine tracks all four kings), so no turn check is needed — being
+  // eliminated clears your `inCheck` entry too (see engine.ts), so a
+  // checkmate that eliminates you naturally reads as check-resolved here;
+  // the `eliminated` event's own `womp` covers that moment instead, and the
+  // shared sound debounce collapses the two if they land in the same tick.
+  const youInCheck = view.yourColor !== null && view.inCheck[view.yourColor];
+  const prevYouInCheck = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (enteredCheck(prevYouInCheck.current, youInCheck)) playSound('womp');
+    prevYouInCheck.current = youInCheck;
+  }, [youInCheck]);
 
   const isSpectator = view.yourColor === null;
   const youAreOut = view.yourColor !== null && !view.alive.includes(view.yourColor);

@@ -261,6 +261,16 @@
   background: var(--ink);
   border: 1px solid var(--hair);
   border-radius: var(--r-chip);
+  transition:
+    transform 120ms var(--ease),
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.tables__row:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brass) 50%, var(--hair));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--brass) 18%, transparent);
 }
 
 .tables__icon {
@@ -319,6 +329,28 @@
   text-align: center;
   border: 1px dashed color-mix(in srgb, var(--grape) 35%, var(--hair));
   border-radius: var(--r-chip);
+}
+
+.lobby__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  color: var(--paper-dim);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+}
+
+.lobby__loading-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--brass) 30%, transparent);
+  border-top-color: var(--brass);
+  animation: finding-spin 0.9s linear infinite;
 }
 
 .lobby__empty::before {

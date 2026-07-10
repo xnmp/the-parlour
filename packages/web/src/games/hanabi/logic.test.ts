@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Knowledge, OtherViewCard } from '@parlour/games/hanabi/engine.js';
 import {
   COLORS,
+  MAX_SCORE,
   RANKS,
+  fireworkVolley,
   groupDiscardByColor,
   hasAnyKnowledge,
   isOtherCard,
@@ -91,4 +93,57 @@ describe('hanabi UI logic — card type guard', () => {
 
 it('RANKS covers exactly 1 through 5', () => {
   expect(RANKS).toEqual([1, 2, 3, 4, 5]);
+});
+
+describe('hanabi UI logic — end-screen finale volley', () => {
+  it('fires nothing for a score of zero — a quiet ending', () => {
+    expect(fireworkVolley(0)).toEqual([]);
+  });
+
+  it('fires exactly one shot for a low but nonzero score', () => {
+    expect(fireworkVolley(1)).toHaveLength(1);
+    expect(fireworkVolley(4)).toHaveLength(1);
+  });
+
+  it('scales roughly one shot per 5 points, capped at 6 below a perfect score', () => {
+    expect(fireworkVolley(5)).toHaveLength(1);
+    expect(fireworkVolley(6)).toHaveLength(2);
+    expect(fireworkVolley(15)).toHaveLength(3);
+    expect(fireworkVolley(24)).toHaveLength(5);
+  });
+
+  it('gives a perfect score a clearly bigger show cycling every suit color', () => {
+    const shots = fireworkVolley(MAX_SCORE);
+    expect(shots.length).toBeGreaterThan(6);
+    const colorsUsed = new Set(shots.map((s) => s.color));
+    expect(colorsUsed).toEqual(new Set(COLORS));
+  });
+
+  it('stages delays in strictly increasing order', () => {
+    for (const score of [1, 6, 15, 24, MAX_SCORE]) {
+      const delays = fireworkVolley(score).map((s) => s.delayMs);
+      for (let i = 1; i < delays.length; i++) {
+        expect(delays[i]!).toBeGreaterThan(delays[i - 1]!);
+      }
+    }
+  });
+
+  it('spreads shots across varied, in-bounds x positions', () => {
+    const shots = fireworkVolley(MAX_SCORE);
+    for (const shot of shots) {
+      expect(shot.x).toBeGreaterThanOrEqual(0);
+      expect(shot.x).toBeLessThanOrEqual(1);
+    }
+    expect(new Set(shots.map((s) => s.x)).size).toBeGreaterThan(1);
+  });
+
+  it('is a pure function: identical score produces an identical schedule', () => {
+    expect(fireworkVolley(20)).toEqual(fireworkVolley(20));
+  });
+
+  it('clamps out-of-range and non-integer scores', () => {
+    expect(fireworkVolley(-5)).toEqual([]);
+    expect(fireworkVolley(999)).toEqual(fireworkVolley(MAX_SCORE));
+    expect(fireworkVolley(4.6)).toEqual(fireworkVolley(5));
+  });
 });

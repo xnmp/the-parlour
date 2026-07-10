@@ -3,8 +3,10 @@ import type { View } from '@parlour/games/hanabi/engine.js';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Coaster } from '../../components/Coaster';
+import { useAmbient } from '../../lib/ambient';
 import { CardFace, CardOwnReveal } from './Card';
-import { isOtherCard } from './logic';
+import { launchFirework, prefersReducedMotion } from './fireworks';
+import { COLOR_HEX, fireworkVolley, isOtherCard } from './logic';
 
 /**
  * How long the curtain call lingers before this client acknowledges the end
@@ -44,6 +46,10 @@ interface EndScreenProps {
 export function EndScreen({ view, onFinish }: EndScreenProps) {
   const score = view.score;
 
+  // The curtain call turns the whole room into a starry night sky behind the
+  // volley, win or lose — cleared automatically on unmount by useAmbient.
+  useAmbient('nightsky');
+
   // Read through a ref so the timer is armed exactly once on mount and a new
   // callback identity from the parent (an inline closure) never restarts it —
   // same pattern as Table.tsx's FireworkOverlay.
@@ -54,8 +60,45 @@ export function EndScreen({ view, onFinish }: EndScreenProps) {
     return () => clearTimeout(t);
   }, []);
 
+  // The curtain-call finale: a staggered fireworks volley scaled to the
+  // final score, launched once on mount. A genuine side effect (DOM canvas
+  // overlays via launchFirework), not derived state, so one effect is
+  // correct here. Skipped entirely under prefers-reduced-motion — not even
+  // the per-burst glow fallback — since a whole-screen volley of glows would
+  // itself be a lot of motion-adjacent noise for a screen that already has
+  // one, per the design bar's "no volley under reduced motion" rule.
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || score <= 0 || prefersReducedMotion()) return;
+
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const cleanups: Array<() => void> = [];
+
+    for (const shot of fireworkVolley(score)) {
+      timers.push(
+        setTimeout(() => {
+          if (cancelled) return;
+          const anchor = document.createElement('div');
+          anchor.className = 'hb-end__firework-anchor';
+          anchor.style.left = `${shot.x * 100}%`;
+          stage.appendChild(anchor);
+          cleanups.push(launchFirework(anchor, COLOR_HEX[shot.color], () => anchor.remove()));
+        }, shot.delayMs),
+      );
+    }
+
+    return () => {
+      cancelled = true;
+      for (const t of timers) clearTimeout(t);
+      for (const cleanup of cleanups) cleanup();
+    };
+  }, [score]);
+
   return (
     <div className="hb-end" data-testid="hanabi-result" role="status" aria-live="polite">
+      <div className="hb-end__fireworks" ref={stageRef} aria-hidden="true" />
       <div className="hb-end__headline">
         <span className="hb-end__title">The show is over.</span>
         <Badge tone={bandTone(score)}>{bandWord(score)}</Badge>

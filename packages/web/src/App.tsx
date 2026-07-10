@@ -57,7 +57,7 @@ export function App() {
     return (
       <>
         <Landing onEnter={chooseName} />
-        <Toaster error={store.lastError} onDismiss={connection.dismissError} />
+        <Toaster toast={store.toast} onDismiss={connection.dismissToast} />
       </>
     );
   }
@@ -73,7 +73,7 @@ export function App() {
       result={store.result}
     />
   ) : (
-    <LobbyBrowser lobbies={store.lobbies} />
+    <LobbyBrowser lobbies={store.lobbies} lobbiesLoaded={store.lobbiesLoaded} />
   );
 
   return (
@@ -81,7 +81,7 @@ export function App() {
       <AmbientBackdrop />
       <Header status={store.status} />
       <div className="app-main">{screen}</div>
-      <Toaster error={store.lastError} onDismiss={connection.dismissError} />
+      <Toaster toast={store.toast} onDismiss={connection.dismissToast} />
     </div>
   );
 }

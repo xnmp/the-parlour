@@ -167,6 +167,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .gartic-countdown--urgent {
+    animation: none;
+  }
+}
+
 .gartic-flash {
   display: flex;
   align-items: center;

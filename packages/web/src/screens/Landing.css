@@ -40,6 +40,10 @@
   box-shadow:
     var(--shadow-2),
     0 0 0 1px rgba(0, 0, 0, 0.35);
+  /* Lit-poster breathe: the frame's glow and the art's brightness drift
+     together on one slow cycle, like a marquee under gently flickering
+     bulbs. Small amplitude, no strobe — a members' club, not a slot machine. */
+  animation: landing-marquee-glow 7s var(--ease) infinite;
 }
 
 .landing__marquee-img {
@@ -47,6 +51,39 @@
   width: 100%;
   aspect-ratio: 1584 / 672;
   object-fit: cover;
+  animation: landing-marquee-breathe 7s var(--ease) infinite;
+}
+
+@keyframes landing-marquee-glow {
+  0%,
+  100% {
+    box-shadow:
+      var(--shadow-2),
+      0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-2),
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 0 26px 1px rgba(255, 184, 56, 0.22);
+  }
+}
+
+@keyframes landing-marquee-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing__marquee,
+  .landing__marquee-img {
+    animation: none;
+  }
 }
 
 .landing__subtitle {
@@ -137,6 +174,46 @@
   margin-top: var(--sp-2);
   padding: 12px 18px;
   font-size: 1.02rem;
+}
+
+/* Ornamental teaser row: the house's eleven tables, glimpsed but not yet
+   played. Decorative only (aria-hidden, no click handlers) — fills the
+   empty stretch below the name card without competing with it. */
+.landing__teaser {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  max-width: 440px;
+}
+
+.landing__teaser-icon {
+  display: inline-flex;
+  opacity: 0.5;
+  filter: saturate(0.4) brightness(0.9);
+  animation: landing-teaser-in 420ms var(--ease) both;
+  animation-delay: calc(200ms + var(--i, 0) * 45ms);
+  transition:
+    opacity 160ms var(--ease),
+    filter 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.landing__teaser-icon:hover {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-3px);
+}
+
+@keyframes landing-teaser-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 0.5;
+    transform: none;
+  }
 }
 
 .landing__foot {

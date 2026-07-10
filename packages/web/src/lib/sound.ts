@@ -4,7 +4,15 @@
  * in localStorage (default ON).
  */
 
-export type SoundName = 'tap' | 'chime' | 'womp' | 'fanfare';
+export type SoundName =
+  | 'tap'
+  | 'chime'
+  | 'womp'
+  | 'fanfare'
+  | 'clunk' // brass marker thunk — trackers, tokens dropping into slots
+  | 'flip' // paper flick — ballots, cards turning over
+  | 'dread' // low swell — an ominous reveal
+  | 'settle'; // gentle downbeat — a loss acknowledged kindly
 
 const STORAGE_KEY = 'parlour.sound';
 
@@ -80,14 +88,59 @@ const recipes: Record<SoundName, (ac: AudioContext, t: number) => void> = {
       note(ac, f, t + i * 0.09, 0.32, 'triangle', 0.12);
     });
   },
+  clunk: (ac, t) => {
+    note(ac, 98, t, 0.07, 'square', 0.14);
+    note(ac, 65, t + 0.02, 0.1, 'triangle', 0.16);
+  },
+  flip: (ac, t) => {
+    note(ac, 540, t, 0.035, 'triangle', 0.1);
+    note(ac, 720, t + 0.025, 0.03, 'triangle', 0.06);
+  },
+  dread: (ac, t) => {
+    const osc = ac.createOscillator();
+    const amp = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, t);
+    osc.frequency.exponentialRampToValueAtTime(82, t + 0.5);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(0.14, t + 0.18);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    osc.connect(amp).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.6);
+  },
+  settle: (ac, t) => {
+    note(ac, 392, t, 0.22, 'sine', 0.09);
+    note(ac, 330, t + 0.14, 0.3, 'sine', 0.08);
+  },
 };
+
+/** DESIGN-BAR: never the same cue twice within 80ms — burst events (multi-line
+ * logs, simultaneous reveals) collapse to one sound instead of stacking. */
+const DEBOUNCE_MS = 80;
+
+/** Pure debounce decision — exported for tests. Returns true when `name`
+ * fired at `nowMs` should play, given the last time each sound played. */
+export function shouldPlay(
+  name: SoundName,
+  nowMs: number,
+  lastPlayed: ReadonlyMap<SoundName, number>,
+): boolean {
+  const last = lastPlayed.get(name);
+  return last === undefined || nowMs - last >= DEBOUNCE_MS;
+}
+
+const lastPlayed = new Map<SoundName, number>();
 
 export function playSound(name: SoundName): void {
   if (!enabled) return;
+  const now = performance.now();
+  if (!shouldPlay(name, now, lastPlayed)) return;
   const ac = ensureCtx();
   if (!ac) return;
   try {
     recipes[name](ac, ac.currentTime);
+    lastPlayed.set(name, now);
   } catch {
     /* audio is a nicety; never let it throw into the UI */
   }

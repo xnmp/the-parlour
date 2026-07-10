@@ -35,7 +35,7 @@ screenshots, not intentions.
   tabular-nums`), no orphaned line-height. Letterpress texture on display
   headings (subtle text-shadow inset look).
 - **Motion**: every state change is acknowledged visually within 100ms.
-  Standard curve `cubic-bezier(.2,.9,.25,1.1)` for enters (slight
+  Standard curve `cubic-bezier(.2,.9,.3,1.2)` for enters (slight
   overshoot), 120–200ms; exits faster than enters; nothing animates layout
   of unrelated elements. `prefers-reduced-motion` honored everywhere.
 - **Loading/empty/error**: no screen may ever show a blank area, raw

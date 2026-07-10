@@ -19,7 +19,8 @@ interface Particle {
   r: number;
 }
 
-function prefersReducedMotion(): boolean {
+/** Exported so callers (e.g. EndScreen's volley) can skip motion entirely, not just fall back to a glow. */
+export function prefersReducedMotion(): boolean {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 

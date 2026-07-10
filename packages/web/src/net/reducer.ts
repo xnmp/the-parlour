@@ -26,43 +26,52 @@ export interface MatchResult {
   summary: string;
 }
 
-export interface ToastError {
+export type ToastTone = 'error' | 'success' | 'info';
+
+export interface ToastState {
   id: number;
-  code: ErrorCode;
+  tone: ToastTone;
   message: string;
+  /** Present for server-sent errors; absent for locally-raised toasts. */
+  code?: ErrorCode;
 }
 
 export interface StoreState {
   status: ConnectionStatus;
   you: { id: PlayerId; name: string } | null;
   lobbies: LobbySummary[];
+  /** False until the first `lobbies` message arrives — distinguishes "still
+   *  loading" from "genuinely empty" for the lobby browser's table list. */
+  lobbiesLoaded: boolean;
   lobby: LobbyDetail | null;
   game: GameState | null;
   chat: ChatMessage[];
   result: MatchResult | null;
-  lastError: ToastError | null;
+  toast: ToastState | null;
   gameEvents: GameEvent[];
   /** Internal monotonic counter so each toast gets a stable, unique key. */
-  errorSeq: number;
+  toastSeq: number;
 }
 
 export const initialState: StoreState = {
   status: 'idle',
   you: null,
   lobbies: [],
+  lobbiesLoaded: false,
   lobby: null,
   game: null,
   chat: [],
   result: null,
-  lastError: null,
+  toast: null,
   gameEvents: [],
-  errorSeq: 0,
+  toastSeq: 0,
 };
 
 export type StoreAction =
   | { t: 'server'; msg: ServerMessage }
   | { t: 'status'; status: ConnectionStatus }
-  | { t: 'dismissError'; id: number }
+  | { t: 'toast'; tone: ToastTone; message: string }
+  | { t: 'dismissToast'; id: number }
   | { t: 'reset' };
 
 const MAX_EVENTS = 50;
@@ -80,7 +89,7 @@ function reduceServer(state: StoreState, msg: ServerMessage, now: number): Store
       return { ...state, status: 'seated', you: msg.you };
 
     case 'lobbies':
-      return { ...state, lobbies: msg.lobbies };
+      return { ...state, lobbies: msg.lobbies, lobbiesLoaded: true };
 
     case 'lobbyState': {
       if (msg.lobby === null) {
@@ -123,8 +132,12 @@ function reduceServer(state: StoreState, msg: ServerMessage, now: number): Store
       return { ...state, chat: [...state.chat, msg.message] };
 
     case 'error': {
-      const errorSeq = state.errorSeq + 1;
-      return { ...state, errorSeq, lastError: { id: errorSeq, code: msg.code, message: msg.message } };
+      const toastSeq = state.toastSeq + 1;
+      return {
+        ...state,
+        toastSeq,
+        toast: { id: toastSeq, tone: 'error', code: msg.code, message: msg.message },
+      };
     }
 
     default: {
@@ -149,8 +162,12 @@ export function reduce(
       return reduceServer(state, action.msg, now);
     case 'status':
       return state.status === action.status ? state : { ...state, status: action.status };
-    case 'dismissError':
-      return state.lastError?.id === action.id ? { ...state, lastError: null } : state;
+    case 'toast': {
+      const toastSeq = state.toastSeq + 1;
+      return { ...state, toastSeq, toast: { id: toastSeq, tone: action.tone, message: action.message } };
+    }
+    case 'dismissToast':
+      return state.toast?.id === action.id ? { ...state, toast: null } : state;
     case 'reset':
       return { ...initialState, status: state.status, you: state.you };
   }

@@ -5,10 +5,12 @@
  * last — then the winner is crowned. Reduced motion snaps everything final.
  */
 
+import { useEffect, useRef } from 'react';
 import type { PublicPlayer, ScoreBreakdown } from '@parlour/games/seven-wonders/engine.js';
 import { Coaster } from '../../components/Coaster';
+import { playSound } from '../../lib/sound';
 import { countUpValue, useElapsed } from './hooks';
-import { SCORE_CATEGORIES, rankedScores } from './logic';
+import { categoriesRevealedBetween, SCORE_CATEGORIES, rankedScores } from './logic';
 import { CrownIcon } from './icons';
 
 interface ScorecardProps {
@@ -29,6 +31,16 @@ export function Scorecard({ scores, winners, summary, players, you }: ScorecardP
   const fullMs = (totalCol + 1) * STEP_MS + COUNT_MS;
   const elapsed = useElapsed(fullMs);
   const winnerSet = new Set(winners);
+
+  // A soft tap as each category *starts* counting up (not per number tick).
+  // Pure diff — see logic.categoriesRevealedBetween — silent on the initial
+  // render and whenever the clock hasn't crossed a new category's threshold.
+  const prevElapsedRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const started = categoriesRevealedBetween(prevElapsedRef.current, elapsed, SCORE_CATEGORIES.length, STEP_MS);
+    started.forEach(() => playSound('tap'));
+    prevElapsedRef.current = elapsed;
+  }, [elapsed]);
 
   const cell = (target: number, col: number): number => countUpValue(target, elapsed - col * STEP_MS, COUNT_MS);
   const revealed = (col: number): boolean => elapsed >= col * STEP_MS;

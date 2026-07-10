@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { View } from '@parlour/games/tetris/engine.js';
 import type { Action } from '@parlour/games/tetris/engine.js';
+import { useAmbient } from '../../lib/ambient';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import type { BoardHandle } from './BoardCanvas';
 import { BoardCanvas } from './BoardCanvas';
 import { ControlStrip } from './ControlStrip';
+import { isInDanger } from './danger';
 import { GarbageMeter } from './GarbageMeter';
 import { useReducedMotion, useSmoothTime } from './hooks';
 import { KeysLegend } from './KeysLegend';
@@ -40,6 +42,11 @@ export default function Tetris(props: GameUIProps) {
 
   const reducedMotion = useReducedMotion();
   const elapsedMs = useSmoothTime(view.timeMs, !view.ended);
+
+  // Your stack, your problem — only a seated, still-playing player gets the
+  // room's edges heating up (never spectators, and it clears the instant the
+  // stack drops back down, you're knocked out, or the match ends).
+  useAmbient(playing && isInDanger(self?.board) ? 'danger' : null);
 
   const boardRef = useRef<BoardHandle>(null);
   const viewRef = useRef(view);

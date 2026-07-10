@@ -92,7 +92,9 @@ export default function SevenWonders(raw: GameUIProps) {
         const age = typeof e.age === 'number' ? e.age : view.age;
         genRef.current += 1;
         setMilitary({ gen: genRef.current, age, results });
-        playOnce(age >= 3 ? 'fanfare' : 'chime');
+        // One clunk per resolution event, not per token — the tug-of-war
+        // tokens dropping into their slots, all at once.
+        playOnce('clunk');
       }
     });
     // Subscription is mount-stable; the event itself carries age/results, so

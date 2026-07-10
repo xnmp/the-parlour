@@ -6,7 +6,9 @@
  */
 import type { ClientMessage, GameEvent, ServerMessage } from '@parlour/shared';
 import { fireConfetti } from '../lib/confetti';
+import { endMoment } from '../lib/endMoment';
 import { playSound } from '../lib/sound';
+import { installTitleNudge } from '../lib/titleNudge';
 import { initialState, reduce, type StoreAction, type StoreState } from './reducer';
 
 const TOKEN_KEY = 'parlour.token';
@@ -72,7 +74,7 @@ class Connection {
     this.send({ type: 'setName', name });
   };
 
-  dismissError = (id: number): void => this.dispatch({ t: 'dismissError', id });
+  dismissToast = (id: number): void => this.dispatch({ t: 'dismissToast', id });
 
   private getToken(): string | undefined {
     try {
@@ -158,7 +160,14 @@ class Connection {
     } catch {
       return;
     }
-    if (msg.type === 'welcome') this.saveToken(msg.sessionToken);
+    if (msg.type === 'welcome') {
+      this.saveToken(msg.sessionToken);
+      // A 'welcome' while we were mid-reconnect (as opposed to the very
+      // first handshake) means a genuine drop just healed.
+      if (this.state.status === 'reconnecting') {
+        this.dispatch({ t: 'toast', tone: 'success', message: 'Back at the table.' });
+      }
+    }
     this.runEffects(msg);
     this.dispatch({ t: 'server', msg });
   }
@@ -167,6 +176,7 @@ class Connection {
     switch (msg.type) {
       case 'gameStarted':
         playSound('chime');
+        installTitleNudge();
         break;
       case 'error':
         playSound('womp');
@@ -178,12 +188,10 @@ class Connection {
         for (const cb of this.eventCbs) cb(msg.event);
         break;
       case 'gameEnded': {
-        const you = this.state.you;
-        const won = !!you && (msg.winners.includes(you.id) || msg.winners.includes(you.name));
-        if (won) {
-          playSound('fanfare');
-          fireConfetti();
-        }
+        const playerIds = this.state.game?.players.map((p) => p.id) ?? [];
+        const moment = endMoment(msg.winners, this.state.you, playerIds);
+        playSound(moment.sound);
+        if (moment.confetti) fireConfetti();
         break;
       }
     }

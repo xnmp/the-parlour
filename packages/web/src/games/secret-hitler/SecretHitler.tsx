@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Action, Ballot, Phase, View } from '@parlour/games/secret-hitler/engine.js';
 import type { GameUIProps } from '../registry';
 import { useAmbient } from '../../lib/ambient';
+import { playSound } from '../../lib/sound';
 import { BallotBoard } from './BallotBoard';
 import { ElectionPanel } from './ElectionPanel';
-import { PHASE_LABEL, nameOf } from './helpers';
+import { PHASE_LABEL, nameOf, soundsForViewChange } from './helpers';
 import { InvestigationReveal } from './InvestigationReveal';
 import { Ledger } from './Ledger';
 import { LegislativePanel } from './LegislativePanel';
@@ -39,6 +40,16 @@ export default function SecretHitler(props: GameUIProps) {
   // Only Hitler sees the room turn ominous — a private jolt of dread nobody
   // else at the table shares. (Cleared at game end, when roles are public.)
   useAmbient(view.yourRole === 'hitler' && !view.winner ? 'hitler' : null);
+
+  // Sound cues driven by what changed since the last render (executions,
+  // policy reveals, ballot flips, tracker clunks, power prompts) — see
+  // helpers.soundsForViewChange. Game end is excluded there; the shell
+  // already plays a fanfare on `gameEnded`.
+  const prevView = useRef<View | undefined>(undefined);
+  useEffect(() => {
+    for (const sound of soundsForViewChange(prevView.current, view)) playSound(sound);
+    prevView.current = view;
+  }, [view]);
 
   // Reset the "how did I vote" memory whenever a new chancellor is nominated.
   const [voteSession, setVoteSession] = useState<string | null>(view.chancellorNominee);

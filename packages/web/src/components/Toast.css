@@ -24,9 +24,27 @@
   box-shadow: var(--shadow-lift);
 }
 
+.toast--success {
+  border-color: color-mix(in srgb, var(--teal) 50%, transparent);
+  border-left-color: var(--teal);
+}
+
+.toast--info {
+  border-color: color-mix(in srgb, var(--cobalt) 50%, transparent);
+  border-left-color: var(--cobalt);
+}
+
 .toast__mark {
   color: var(--coral);
   font-size: 0.9rem;
+}
+
+.toast--success .toast__mark {
+  color: var(--teal);
+}
+
+.toast--info .toast__mark {
+  color: var(--cobalt);
 }
 
 .toast__msg {

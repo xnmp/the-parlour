@@ -968,6 +968,7 @@
 /* ── End screen ──────────────────────────────────────────────────────── */
 
 .hb-end {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -978,6 +979,28 @@
   border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
   border-radius: var(--r-panel);
   box-shadow: var(--shadow-2);
+}
+
+/* Full-width stage for the finale volley; each shot gets its own zero-sized
+   anchor positioned along it (see launchFirework, which centers a canvas on
+   its anchor). The stage itself never clips or intercepts pointer events. */
+.hb-end__fireworks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  /* Behind the headline/score text (still above .hb-end's own background,
+     which paints under all children regardless of z-index) so bursts read
+     as a backdrop, not an obstruction. */
+  z-index: -1;
+}
+
+.hb-end__firework-anchor {
+  position: absolute;
+  left: 0;
+  top: 35%;
+  width: 0;
+  height: 0;
 }
 
 .hb-end__headline {

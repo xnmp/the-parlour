@@ -3,6 +3,7 @@ import type { HandCardView, ScoreBreakdown } from '@parlour/games/seven-wonders/
 import {
   affordOf,
   buildableDiscards,
+  categoriesRevealedBetween,
   describeCard,
   groupCity,
   neighbors,
@@ -153,6 +154,34 @@ describe('parseMilitaryResults', () => {
   });
   it('returns empty for non-arrays', () => {
     expect(parseMilitaryResults(undefined)).toEqual([]);
+  });
+});
+
+describe('categoriesRevealedBetween', () => {
+  it('is silent on the initial render (prev undefined)', () => {
+    expect(categoriesRevealedBetween(undefined, 0, 7, 420)).toEqual([]);
+  });
+
+  it('is silent when the clock has not advanced', () => {
+    expect(categoriesRevealedBetween(500, 500, 7, 420)).toEqual([]);
+  });
+
+  it('fires once for the single column crossed', () => {
+    // Column 1's threshold (420ms) falls inside (100, 500].
+    expect(categoriesRevealedBetween(100, 500, 7, 420)).toEqual([1]);
+  });
+
+  it('fires for every column crossed in one jump (e.g. a dropped frame)', () => {
+    // Columns 0, 1, 2 thresholds (0, 420, 840) all fall inside (-1, 900].
+    expect(categoriesRevealedBetween(-1, 900, 7, 420)).toEqual([0, 1, 2]);
+  });
+
+  it('does not re-fire for a column already crossed', () => {
+    expect(categoriesRevealedBetween(420, 419, 7, 420)).toEqual([]);
+  });
+
+  it('ignores columns beyond categoryCount', () => {
+    expect(categoriesRevealedBetween(-1, 10_000, 2, 420)).toEqual([0, 1]);
   });
 });
 

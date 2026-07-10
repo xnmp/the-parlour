@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Action, View } from '@parlour/games/chess/engine.js';
 import { Panel } from '../../components/Panel';
 import { PlayerChip } from '../../components/PlayerChip';
@@ -6,6 +6,7 @@ import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { Board } from './Board';
 import { CapturedTray, materialValue } from './CapturedTray';
+import { enteredCheck } from './checkAlarm';
 import { GameControls } from './GameControls';
 import { HistoryPanel } from './HistoryPanel';
 import { isPieceType, sanIsCapture, sanIsCheck, type PieceColor, type PieceType } from './moves';
@@ -33,6 +34,20 @@ export default function Chess(raw: GameUIProps) {
   );
 
   const ended = view.result !== null;
+
+  // Private warning shot: fires only for the player whose own king just
+  // entered check, once per transition. `inCheck` is scoped to whoever's
+  // turn it is (chess.js semantics), so it's "you" only when it's your
+  // move too. Gating on `!ended` doubles as the cheap checkmate exclusion —
+  // the same move that mates you also ends the game, so `inCheck` here
+  // reads as false and the shell's end sound covers it instead.
+  const youInCheck = view.inCheck && !ended && view.turn === view.yourColor;
+  const prevYouInCheck = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (enteredCheck(prevYouInCheck.current, youInCheck)) playSound('womp');
+    prevYouInCheck.current = youInCheck;
+  }, [youInCheck]);
+
   const flipped = view.yourColor === 'b';
   const interactive = !ended && view.yourColor !== null && view.turn === view.yourColor;
 
