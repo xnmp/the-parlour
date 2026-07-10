@@ -12,8 +12,8 @@ import { createPortal } from 'react-dom';
  * werewolf table slips into moonlit night during the night phase.
  *
  * Keys ending in art files are PNG-backed ('hitler', 'night', 'room'); 'danger',
- * 'assassin' and 'nightsky' are pure CSS washes (see Room.css) — cheap to add,
- * no asset required.
+ * 'assassin', 'nightsky', 'agora' and 'sketch' are pure CSS washes (see
+ * Room.css) — cheap to add, no asset required.
  *
  * TWO LAYERS. A `base` (set by the Room shell — a quiet default 'room' backdrop
  * while any game is in play) sits under an `override` (set by a game for a
@@ -21,7 +21,7 @@ import { createPortal } from 'react-dom';
  * game raising then clearing its override reveals the base again instead of
  * snapping to nothing — the two never clobber each other.
  */
-export type AmbientKey = 'hitler' | 'night' | 'danger' | 'assassin' | 'nightsky' | 'room';
+export type AmbientKey = 'hitler' | 'night' | 'danger' | 'assassin' | 'nightsky' | 'room' | 'agora' | 'sketch';
 
 let override: AmbientKey | null = null;
 let base: AmbientKey | null = null;

@@ -6,6 +6,7 @@ import { PHASE_LABEL } from './copy';
 import { DescribePhase } from './DescribePhase';
 import { DrawPhase } from './DrawPhase';
 import { EndedPhase } from './EndedPhase';
+import { useAmbient } from '../../lib/ambient';
 import { playSound } from '../../lib/sound';
 import { RevealPhase } from './RevealPhase';
 import { WritePhase } from './WritePhase';
@@ -20,6 +21,9 @@ export default function Gartic(props: GameUIProps) {
   const { you, players, onEvent } = props;
   const view = props.view as View;
   const send = (action: Action): void => props.send(action);
+
+  // Paper-grain mood behind the canvas — always on while the game is in play.
+  useAmbient('sketch');
 
   // Client chimes on server-driven phase/reveal-step events (subscription —
   // a genuine external event source, not state derived from props).

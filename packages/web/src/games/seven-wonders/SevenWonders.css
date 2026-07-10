@@ -655,8 +655,8 @@
   animation: sw-deal 0.42s var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 45ms);
   transition:
-    transform 140ms var(--ease),
-    box-shadow 140ms var(--ease);
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms var(--ease);
 }
 @keyframes sw-deal {
   from {
@@ -664,9 +664,18 @@
     transform: translateY(38px) rotate(0deg) scale(0.9);
   }
 }
-.sw-card:hover,
+/* Tactile lift on hover — but only where hover means something (mouse/trackpad);
+   touch devices get :focus-visible only, so a tap never leaves a card "stuck" raised. */
+@media (hover: hover) {
+  .sw-card:hover {
+    /* Straighten toward upright (halve the fan rotation) while it lifts and grows. */
+    transform: rotate(calc(var(--off, 0) * 1.5deg)) translateY(-10px) scale(1.04);
+    box-shadow: var(--shadow-lift);
+    z-index: 6;
+  }
+}
 .sw-card:focus-visible {
-  transform: rotate(calc(var(--off, 0) * 3deg)) translateY(-14px) scale(1.05);
+  transform: rotate(calc(var(--off, 0) * 1.5deg)) translateY(-10px) scale(1.04);
   box-shadow: var(--shadow-lift);
   z-index: 6;
   outline-offset: 3px;
@@ -678,17 +687,29 @@
   color: color-mix(in srgb, var(--paper) 70%, transparent);
 }
 .sw-card--picked {
-  transform: rotate(calc(var(--off, 0) * 3deg)) translateY(-20px) scale(1.03);
+  transform: rotate(0deg) translateY(-24px) scale(1.05);
   z-index: 5;
   box-shadow:
     0 0 0 2px var(--brass),
     var(--shadow-lift);
+  animation: sw-card-played 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes sw-card-played {
+  0% {
+    transform: rotate(calc(var(--off, 0) * 3deg)) translateY(calc(var(--mag, 0) * 9px)) scale(1);
+  }
+  55% {
+    transform: rotate(0deg) translateY(-32px) scale(1.08);
+  }
+  100% {
+    transform: rotate(0deg) translateY(-24px) scale(1.05);
+  }
 }
 .sw-card__pickflag {
   position: absolute;
   top: -12px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(-3deg);
   padding: 2px 10px;
   border-radius: var(--r-pill);
   background: var(--brass);
@@ -699,6 +720,23 @@
   letter-spacing: 0.08em;
   white-space: nowrap;
   box-shadow: var(--shadow-1);
+  border: 1px solid color-mix(in srgb, var(--paper) 30%, var(--brass));
+  animation: sw-pickflag-stamp 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes sw-pickflag-stamp {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-3deg) scale(1.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-3deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-card__pickflag {
+    animation: none;
+  }
 }
 .sw-card__band {
   height: 26px;
@@ -1465,6 +1503,19 @@ button.sw-mini:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sw-card {
     transform: rotate(calc(var(--off, 0) * 3deg)) translateY(calc(var(--mag, 0) * 9px));
+    transition: box-shadow 180ms var(--ease);
+  }
+  .sw-card:focus-visible {
+    transform: rotate(calc(var(--off, 0) * 3deg)) translateY(calc(var(--mag, 0) * 9px));
+  }
+  @media (hover: hover) {
+    .sw-card:hover {
+      transform: rotate(calc(var(--off, 0) * 3deg)) translateY(calc(var(--mag, 0) * 9px));
+    }
+  }
+  .sw-card--picked {
+    animation: none;
+    transform: rotate(calc(var(--off, 0) * 3deg)) translateY(-8px);
   }
   .sw-tug__rope,
   .sw-tug__knob {

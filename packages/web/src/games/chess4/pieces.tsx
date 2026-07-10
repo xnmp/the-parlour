@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { DragEvent, ReactElement } from 'react';
 import type { Color, PieceKind } from '@parlour/games/chess4/board.js';
 
 /**
@@ -106,11 +106,31 @@ interface PieceGlyphProps {
   gray: boolean;
   popped?: boolean;
   inCheck?: boolean;
+  /** True while your turn's own piece can be picked up and dragged. */
+  draggable?: boolean;
+  /** True for the piece currently mid-drag — dims it in place. */
+  lifted?: boolean;
+  onDragStart?: (e: DragEvent) => void;
+  onDragEnd?: () => void;
 }
 
 /** One piece, positioned by its parent square on the live board. */
-export function PieceGlyph({ x, y, kind, color, gray, popped = false, inCheck = false }: PieceGlyphProps) {
-  const cls = ['chess4-piece', popped && 'chess4-piece--pop'].filter(Boolean).join(' ');
+export function PieceGlyph({
+  x,
+  y,
+  kind,
+  color,
+  gray,
+  popped = false,
+  inCheck = false,
+  draggable = false,
+  lifted = false,
+  onDragStart,
+  onDragEnd,
+}: PieceGlyphProps) {
+  const cls = ['chess4-piece', popped && 'chess4-piece--pop', lifted && 'chess4-piece--lifted']
+    .filter(Boolean)
+    .join(' ');
   return (
     <span
       className={cls}
@@ -119,6 +139,9 @@ export function PieceGlyph({ x, y, kind, color, gray, popped = false, inCheck = 
       data-kind={kind}
       data-gray={gray ? 'true' : undefined}
       title={`${gray ? `${ARMY_NAME[color]} (eliminated) ` : `${ARMY_NAME[color]} `}${PIECE_NAME[kind]}`}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     >
       {inCheck && <span className="chess4-check-ring" aria-hidden="true" />}
       <PieceSvg kind={kind} />

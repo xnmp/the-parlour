@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type DragEvent, type ReactNode } from 'react';
 import type { Coord } from '@parlour/games/chess4/board.js';
 import { BOARD_SIZE, idx, isPlayable, key } from '@parlour/games/chess4/board.js';
 import type { View } from '@parlour/games/chess4/engine.js';
+import { playSound } from '../../lib/sound';
+import { activePreviewSquare, sameSquare } from './dragPreview';
 import { ARMY_NAME, PIECE_NAME, PieceGlyph } from './pieces';
 import { toGame } from './orient';
 
@@ -37,7 +39,37 @@ const squareLabel = (g: Coord, cell: View['board'][number]): string => {
  * only ever asks "is this square in `view.legalMoves`", never computes it.
  */
 export function Board({ view, seat, canAct, selected, onSelect, pop }: BoardProps) {
-  const targets = canAct && selected ? (view.legalMoves[key(selected.x, selected.y)] ?? []) : [];
+  // Hover preview (mouse) and the in-progress drag source are both local —
+  // neither is meaningful to anything outside this board, unlike `selected`
+  // (a click or drag pickup) which the parent owns because it can trigger a
+  // move.
+  const [hovered, setHovered] = useState<Coord | null>(null);
+  const [draggedFrom, setDraggedFrom] = useState<Coord | null>(null);
+  const [dropHover, setDropHover] = useState<Coord | null>(null);
+
+  const previewSquare = activePreviewSquare(selected, hovered, canAct, view.legalMoves);
+  const targets = canAct && previewSquare ? (view.legalMoves[key(previewSquare.x, previewSquare.y)] ?? []) : [];
+
+  function handleDragStart(g: Coord, e: DragEvent): void {
+    if (!canAct || !view.legalMoves[key(g.x, g.y)]) {
+      e.preventDefault();
+      return;
+    }
+    e.dataTransfer.setData('text/plain', key(g.x, g.y));
+    e.dataTransfer.effectAllowed = 'move';
+    setDraggedFrom(g);
+    // Dragstart selects its origin square exactly like a click would — the
+    // drop below then reuses `onSelect` again for the destination, so a
+    // drag is just a click-pair with the mouse held down in between.
+    if (!sameSquare(selected, g)) onSelect(g);
+    playSound('tap');
+  }
+
+  function handleDragEnd(): void {
+    setDraggedFrom(null);
+    setDropHover(null);
+  }
+
   const cells: ReactNode[] = [];
 
   for (let sy = 0; sy < BOARD_SIZE; sy++) {
@@ -57,6 +89,9 @@ export function Board({ view, seat, canAct, selected, onSelect, pop }: BoardProp
       const isLastTo = !!lastMove && lastMove.to.x === g.x && lastMove.to.y === g.y;
       const inCheckHere = !!cell && cell.kind === 'k' && !cell.gray && view.inCheck[cell.color];
       const isPop = !!pop && pop.x === g.x && pop.y === g.y;
+      const isLifted = sameSquare(draggedFrom, g);
+      const isDropHover = !!draggedFrom && isTarget && sameSquare(dropHover, g);
+      const isDraggablePiece = canAct && !!cell && !!view.legalMoves[key(g.x, g.y)];
 
       const cls = [
         'chess4-square',
@@ -64,6 +99,7 @@ export function Board({ view, seat, canAct, selected, onSelect, pop }: BoardProp
         isSelected && 'chess4-square--selected',
         isTarget && 'chess4-square--target',
         (isLastFrom || isLastTo) && 'chess4-square--last-move',
+        isDropHover && 'chess4-square--drop',
       ]
         .filter(Boolean)
         .join(' ');
@@ -78,6 +114,27 @@ export function Board({ view, seat, canAct, selected, onSelect, pop }: BoardProp
           aria-pressed={isSelected}
           aria-disabled={!canAct}
           onClick={() => onSelect(g)}
+          onMouseEnter={() => canAct && setHovered(g)}
+          onMouseLeave={() => setHovered((h) => (sameSquare(h, g) ? null : h))}
+          onDragOver={(e) => {
+            if (!draggedFrom || !isTarget) return;
+            e.preventDefault();
+            if (!sameSquare(dropHover, g)) setDropHover(g);
+          }}
+          onDragLeave={(e) => {
+            // dragleave fires like mouseout — entering a CHILD (glyph, coord)
+            // exits the square element; only clear when truly leaving it.
+            const next = e.relatedTarget as Node | null;
+            if (next && e.currentTarget.contains(next)) return;
+            setDropHover((h) => (sameSquare(h, g) ? null : h));
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            const wasTarget = !!draggedFrom && isTarget;
+            setDraggedFrom(null);
+            setDropHover(null);
+            if (wasTarget) onSelect(g);
+          }}
         >
           {sy === BOARD_SIZE - 1 && <span className="chess4-coord chess4-coord--file">{FILES[sx]}</span>}
           {sx === 0 && <span className="chess4-coord chess4-coord--rank">{BOARD_SIZE - sy}</span>}
@@ -91,6 +148,10 @@ export function Board({ view, seat, canAct, selected, onSelect, pop }: BoardProp
               gray={cell.gray}
               popped={isPop}
               inCheck={inCheckHere}
+              draggable={isDraggablePiece}
+              lifted={isLifted}
+              onDragStart={(e) => handleDragStart(g, e)}
+              onDragEnd={handleDragEnd}
             />
           )}
           {isTarget && <span className={cell ? 'chess4-capture-ring' : 'chess4-dot'} aria-hidden="true" />}

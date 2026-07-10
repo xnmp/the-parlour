@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import type { Action, BoardView, PocketView, View } from '@parlour/games/bughouse/engine.js';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
@@ -19,6 +19,7 @@ import {
   turnTestId,
 } from './boardGeometry';
 import { enteredCheck } from './checkAlarm';
+import { computeDropTargets } from './dragTargets';
 import { canDropAt } from './dropRules';
 import { legalDestinations } from './legalMoves';
 import { flyPieceToPocket } from './pocketFlight';
@@ -65,14 +66,20 @@ function PocketRow({
   color,
   selection,
   clickable,
+  draggingPiece,
   onPick,
+  onDragStart,
+  onDragEnd,
 }: {
   seat: number;
   pocket: PocketView;
   color: 'w' | 'b';
   selection: Selection;
   clickable: boolean;
+  draggingPiece: DropPiece | null;
   onPick: (seat: number, piece: DropPiece, count: number) => void;
+  onDragStart: (seat: number, piece: DropPiece, count: number) => boolean;
+  onDragEnd: () => void;
 }) {
   const counts = countPieces(pocket.pieces);
   return (
@@ -81,11 +88,13 @@ function PocketRow({
         const count = counts[piece] ?? 0;
         const canClick = clickable && count > 0;
         const isSelected = selection?.kind === 'pocket' && selection.seat === seat && selection.piece === piece;
+        const isDragging = draggingPiece === piece;
         const cls = [
           'bh__pocket-slot',
           count === 0 && 'bh__pocket-slot--empty',
           canClick && 'bh__pocket-slot--clickable',
           isSelected && 'bh__pocket-slot--selected',
+          isDragging && 'bh__pocket-slot--dragging',
         ]
           .filter(Boolean)
           .join(' ');
@@ -96,9 +105,19 @@ function PocketRow({
             className={cls}
             data-testid={pocketTestId(seat, piece)}
             disabled={!canClick}
+            draggable={canClick}
             aria-label={`${count} ${pieceName(piece)}${count === 1 ? '' : 's'} in ${pocket.name}'s pocket${canClick ? ' — drop one' : ''}`}
             aria-pressed={isSelected}
             onClick={() => onPick(seat, piece, count)}
+            onDragStart={(e) => {
+              if (!onDragStart(seat, piece, count)) {
+                e.preventDefault();
+                return;
+              }
+              e.dataTransfer.setData('text/plain', piece);
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
+            onDragEnd={onDragEnd}
           >
             <PieceGlyph piece={piece} color={color} size={22} />
             {count > 0 && <span className="bh__pocket-count">{count}</span>}
@@ -121,6 +140,8 @@ interface BoardPanelProps {
   promoPending: PromoPending | null;
   onSquareClick: (boardIdx: 0 | 1, square: string) => void;
   onPocketPick: (seat: number, piece: DropPiece, count: number) => void;
+  onSquareDragStart: (boardIdx: 0 | 1, square: string) => boolean;
+  onPocketDragStart: (seat: number, piece: DropPiece, count: number) => boolean;
   onConfirmPromotion: (p: Promotion) => void;
   onCancelPromotion: () => void;
 }
@@ -137,6 +158,8 @@ function BoardPanel({
   promoPending,
   onSquareClick,
   onPocketPick,
+  onSquareDragStart,
+  onPocketDragStart,
   onConfirmPromotion,
   onCancelPromotion,
 }: BoardPanelProps) {
@@ -149,12 +172,27 @@ function BoardPanel({
   const lastTo = lastMove ? ('to' in lastMove ? lastMove.to : lastMove.square) : null;
   const lastWasCapture = board.history.length > 0 && (board.history[board.history.length - 1] ?? '').includes('x');
 
+  // Drag-in-progress UI state — purely local. `dragSource` names what's being
+  // dragged (a board square or a pocket piece) so the source can dim; the
+  // legality of any given drop square is computed once via `computeDropTargets`
+  // (pure, tested) and reused for both the preventDefault gate and the hover
+  // ring.
+  const [dragSource, setDragSource] = useState<{ kind: 'square'; square: string } | { kind: 'pocket'; piece: DropPiece } | null>(
+    null,
+  );
+  const [dropHover, setDropHover] = useState<string | null>(null);
+
   const legalTargets = useMemo(() => {
     if (!interactive || selection?.kind !== 'square' || selection.boardIdx !== boardIdx) {
       return new Map<string, boolean>();
     }
     return new Map(legalDestinations(board.fen, selection.square).map((d) => [d.to, d.promotion]));
   }, [interactive, selection, boardIdx, board.fen]);
+
+  const dropTargets = useMemo(
+    () => computeDropTargets(selection, boardIdx, board.fen, squares, new Set(legalTargets.keys())),
+    [selection, boardIdx, board.fen, squares, legalTargets],
+  );
 
   const topColor: 'w' | 'b' = orientation === 'w' ? 'b' : 'w';
   const bottomColor: 'w' | 'b' = orientation;
@@ -164,6 +202,14 @@ function BoardPanel({
   const bottomTeam = teamOf(view, bottomPlayer.seat) ?? 'A';
 
   const turnText = `${turnCopy(board, isYourBoard, view.yourColor)}${board.check && !board.frozen ? ' Check!' : ''}`;
+
+  function handleSquareDrop(square: string, e: DragEvent): void {
+    e.preventDefault();
+    const wasTarget = dropTargets.has(square);
+    setDragSource(null);
+    setDropHover(null);
+    if (wasTarget) onSquareClick(boardIdx, square);
+  }
 
   const renderSide = (playerSeat: number, playerName: string, team: 'A' | 'B', color: 'w' | 'b') => (
     <div className="bh__side">
@@ -182,7 +228,17 @@ function BoardPanel({
         color={seatColor(view, playerSeat)}
         selection={selection}
         clickable={interactive && playerSeat === view.yourSeat}
+        draggingPiece={dragSource?.kind === 'pocket' ? dragSource.piece : null}
         onPick={onPocketPick}
+        onDragStart={(seat, piece, count) => {
+          const allowed = onPocketDragStart(seat, piece, count);
+          if (allowed) setDragSource({ kind: 'pocket', piece });
+          return allowed;
+        }}
+        onDragEnd={() => {
+          setDragSource(null);
+          setDropHover(null);
+        }}
       />
     </div>
   );
@@ -219,6 +275,9 @@ function BoardPanel({
             const isLast = square === lastFrom || square === lastTo;
             const isCheck = square === kingSquare;
             const isPop = square === lastTo && lastWasCapture;
+            const isLifted = dragSource?.kind === 'square' && dragSource.square === square;
+            const isDropHover = !!dragSource && dropHover === square && dropTargets.has(square);
+            const isDraggablePiece = interactive && !!occupant && occupant.color === view.yourColor;
             const label = occupant
               ? `${square}, ${occupant.color === 'w' ? 'white' : 'black'} ${pieceName(occupant.type)}`
               : `${square}, empty`;
@@ -228,6 +287,7 @@ function BoardPanel({
               dark ? 'bh__square--dark' : 'bh__square--light',
               isSelected && 'bh__square--selected',
               isCheck && 'bh__square--check',
+              isDropHover && 'bh__square--drop',
             ]
               .filter(Boolean)
               .join(' ');
@@ -237,7 +297,21 @@ function BoardPanel({
                 {occupant && (
                   <span
                     key={`${board.history.length}-${square}`}
-                    className={`bh__piece ${isPop ? 'bh__piece--pop' : ''}`}
+                    className={`bh__piece ${isPop ? 'bh__piece--pop' : ''} ${isLifted ? 'bh__piece--lifted' : ''}`}
+                    draggable={isDraggablePiece}
+                    onDragStart={(e) => {
+                      if (!onSquareDragStart(boardIdx, square)) {
+                        e.preventDefault();
+                        return;
+                      }
+                      e.dataTransfer.setData('text/plain', square);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setDragSource({ kind: 'square', square });
+                    }}
+                    onDragEnd={() => {
+                      setDragSource(null);
+                      setDropHover(null);
+                    }}
                   >
                     <PieceGlyph piece={occupant.type} color={occupant.color} size="100%" />
                   </span>
@@ -254,6 +328,19 @@ function BoardPanel({
                 className={cls}
                 data-testid={squareTestId(boardIdx, square)}
                 onClick={() => onSquareClick(boardIdx, square)}
+                onDragOver={(e) => {
+                  if (!dragSource || !dropTargets.has(square)) return;
+                  e.preventDefault();
+                  if (dropHover !== square) setDropHover(square);
+                }}
+                onDragLeave={(e) => {
+                  // dragleave fires like mouseout — entering a CHILD (glyph,
+                  // dot) exits the square element; only clear on a true exit.
+                  const next = e.relatedTarget as Node | null;
+                  if (next && e.currentTarget.contains(next)) return;
+                  setDropHover((h) => (h === square ? null : h));
+                }}
+                onDrop={(e) => handleSquareDrop(square, e)}
                 aria-label={label + (needsPromo ? ' — promotes' : '')}
               >
                 {inner}
@@ -420,6 +507,31 @@ export default function Bughouse(props: GameUIProps) {
     setSelection((prev) => (prev?.kind === 'pocket' && prev.piece === piece ? null : { kind: 'pocket', seat, piece }));
   }
 
+  // Drag pickup for a board piece: selects it exactly like a click would
+  // (unless it's already selected), so the drop that follows is just a
+  // click-pair with the mouse held down in between — same as handleSquareClick.
+  function handleSquareDragStart(boardIdx: 0 | 1, square: string): boolean {
+    if (ended || yourBoardIdx == null || boardIdx !== yourBoardIdx || !canActNow || yourBoard == null) return false;
+    const occupant = parseFenPlacement(yourBoard.fen).get(square);
+    if (!occupant || occupant.color !== view.yourColor) return false;
+    if (!(selection?.kind === 'square' && selection.boardIdx === boardIdx && selection.square === square)) {
+      setSelection({ kind: 'square', boardIdx, square });
+    }
+    playSound('tap');
+    return true;
+  }
+
+  // Drag pickup for a pocket piece — mirrors handlePocketPick, but always
+  // selects (never toggles off) since a drag is an unambiguous "pick this up".
+  function handlePocketDragStart(seat: number, piece: DropPiece, count: number): boolean {
+    if (!canActNow || count === 0 || seat !== view.yourSeat) return false;
+    if (!(selection?.kind === 'pocket' && selection.seat === seat && selection.piece === piece)) {
+      setSelection({ kind: 'pocket', seat, piece });
+    }
+    playSound('tap');
+    return true;
+  }
+
   function confirmPromotion(p: Promotion): void {
     if (!promoPending) return;
     send({ type: 'move', from: promoPending.from, to: promoPending.to, promotion: p });
@@ -486,6 +598,8 @@ export default function Bughouse(props: GameUIProps) {
             promoPending={promoPending}
             onSquareClick={handleSquareClick}
             onPocketPick={handlePocketPick}
+            onSquareDragStart={handleSquareDragStart}
+            onPocketDragStart={handlePocketDragStart}
             onConfirmPromotion={confirmPromotion}
             onCancelPromotion={() => setPromoPending(null)}
           />

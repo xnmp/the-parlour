@@ -240,6 +240,12 @@
   z-index: 1;
 }
 
+.chess4-square--drop {
+  box-shadow: inset 0 0 0 3px var(--coral);
+  transition: box-shadow 90ms var(--ease);
+  z-index: 2;
+}
+
 .chess4-square:not([aria-disabled='true']):hover {
   filter: brightness(1.1);
 }
@@ -320,6 +326,16 @@
 .chess4-piece__svg {
   width: 100%;
   height: 100%;
+}
+
+.chess4-piece[draggable='true'] {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.chess4-piece--lifted {
+  opacity: 0.35;
+  transition: opacity 90ms var(--ease);
 }
 
 .chess4-piece--pop {
@@ -546,5 +562,10 @@
   .chess4-piece--pop {
     animation: none;
     transform: scale(1);
+  }
+
+  .chess4-square--drop,
+  .chess4-piece--lifted {
+    transition: none;
   }
 }

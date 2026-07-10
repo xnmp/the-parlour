@@ -91,9 +91,60 @@
     linear-gradient(180deg, #141a3a 0%, #232a54 55%, #3a3564 100%);
 }
 
+/* 7 Wonders: the game's standing mood — a warm Mediterranean dusk over the
+   table, deep amber sinking into indigo. Raised unconditionally by the
+   top-level game component, richer than the generic 'room' base it replaces. */
+.ambient-backdrop[data-ambient='agora'] {
+  background: linear-gradient(165deg, rgba(196, 120, 46, 0.32) 0%, rgba(120, 66, 38, 0.24) 38%, rgba(36, 30, 64, 0.4) 100%);
+  background-size: 180% 180%;
+  animation:
+    ambient-fade-in 1.4s var(--ease) both,
+    ambient-agora-drift 26s ease-in-out infinite;
+}
+
+@keyframes ambient-agora-drift {
+  0%,
+  100% {
+    background-position: 20% 30%;
+  }
+  50% {
+    background-position: 80% 70%;
+  }
+}
+
+/* Gartic / Drawasaurus: a barely-there paper-grain wash behind the drawing
+   canvas — warm paper tones, no motion, low opacity so it stays out of the
+   way of both light and dark panels. */
+.ambient-backdrop[data-ambient='sketch'] {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--paper) 6%, transparent) 0px,
+      color-mix(in srgb, var(--paper) 6%, transparent) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--paper) 5%, transparent) 0px,
+      color-mix(in srgb, var(--paper) 5%, transparent) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, var(--paper) 18%, transparent) 100%);
+  opacity: 0.35;
+}
+.ambient-backdrop[data-ambient='sketch']::after {
+  content: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient-backdrop[data-ambient='danger'] {
     animation: none;
+  }
+  .ambient-backdrop[data-ambient='agora'] {
+    animation: ambient-fade-in 1.4s var(--ease) both;
+    background-position: 50% 50%;
   }
 }
 @keyframes ambient-fade-in {

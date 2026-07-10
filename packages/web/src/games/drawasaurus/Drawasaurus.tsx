@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Action, View } from '@parlour/games/drawasaurus/engine.js';
 import { useCountdown } from '../../hooks/useCountdown';
+import { useAmbient } from '../../lib/ambient';
 import { playSound } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { drawerIsChoosingCopy, PHASE_LABEL, SPECTATOR_NOTE, YOURE_DRAWING } from './copy';
@@ -25,6 +26,9 @@ export default function Drawasaurus(raw: GameUIProps) {
   const view = raw.view as View;
   const { you, players, onEvent, sendChat, chat } = raw;
   const send = (action: Action): void => raw.send(action);
+
+  // Paper-grain mood behind the canvas — always on while the game is in play.
+  useAmbient('sketch');
 
   const seconds = useCountdown(view.deadline);
   const isDrawer = you !== null && you === view.drawer;

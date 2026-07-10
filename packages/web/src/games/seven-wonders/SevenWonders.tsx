@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { Action, View } from '@parlour/games/seven-wonders/engine.js';
 import { Panel } from '../../components/Panel';
 import { PlayerChip } from '../../components/PlayerChip';
+import { useAmbient } from '../../lib/ambient';
 import { playSound, type SoundName } from '../../lib/sound';
 import type { GameUIProps } from '../registry';
 import { HandCard } from './Card';
@@ -60,6 +61,10 @@ export default function SevenWonders(raw: GameUIProps) {
   const view = raw.view as View;
   const send = (action: Action): void => raw.send(action);
   const { onEvent } = raw;
+
+  // The game's standing mood — a warm Mediterranean dusk over the whole table,
+  // always on while 7 Wonders is in play (not tied to any in-game condition).
+  useAmbient('agora');
 
   const [selected, setSelected] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
