@@ -77,6 +77,7 @@
 }
 
 .karts__item {
+  position: relative;
   width: 58px;
   height: 58px;
   display: grid;
@@ -101,6 +102,25 @@
   height: 22px;
   border-radius: 50%;
   border: 2px dashed rgba(255, 250, 240, 0.4);
+}
+
+.karts__item-count {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  background: var(--coral);
+  color: #fffaf0;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.72rem;
+  border-radius: var(--r-pill);
+  padding: 1px 6px;
+  border: 2px solid rgba(255, 250, 240, 0.85);
+}
+
+.karts__item-count--gold {
+  background: var(--brass);
+  color: #33263f;
 }
 
 .karts__standings {
@@ -163,6 +183,52 @@
   backdrop-filter: blur(3px);
 }
 
+.karts__topright {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.karts__laps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: rgba(255, 250, 240, 0.92);
+  background: rgba(18, 14, 26, 0.45);
+  border-radius: var(--r-chip);
+  padding: var(--sp-1) var(--sp-2);
+  backdrop-filter: blur(3px);
+}
+
+.karts__laps-best {
+  color: var(--lemon);
+}
+
+/* Boost speedlines: a soft radial streak vignette that breathes in. */
+.karts__speedlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 55%, transparent 58%, rgba(255, 255, 255, 0.16) 92%),
+    repeating-conic-gradient(
+      from 0deg at 50% 55%,
+      transparent 0deg 9deg,
+      rgba(255, 255, 255, 0.05) 9deg 11deg
+    );
+  mask-image: radial-gradient(ellipse 70% 65% at 50% 55%, transparent 45%, black 90%);
+}
+
+.karts__speedlines--on {
+  opacity: 1;
+}
+
 /* ── Bottom HUD ────────────────────────────────────────────────────────── */
 
 .karts__place {
@@ -170,6 +236,28 @@
   left: var(--sp-4);
   bottom: var(--sp-3);
   pointer-events: none;
+}
+
+.karts__place--up .karts__place-big {
+  animation: karts-place-pop 0.7s var(--ease);
+  color: #9df2b0;
+}
+
+.karts__place--down .karts__place-big {
+  animation: karts-place-pop 0.7s var(--ease);
+  color: #ff9a9a;
+}
+
+@keyframes karts-place-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.karts__standing-cpu {
+  opacity: 0.55;
+  font-style: normal;
+  font-size: 0.85em;
 }
 
 .karts__place-big {
@@ -251,6 +339,105 @@
   font-style: italic;
   font-size: 0.85rem;
   color: rgba(255, 250, 240, 0.75);
+}
+
+/* ── Driver select (open during the countdown) ─────────────────────────── */
+
+.karts__drivers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  max-width: min(620px, 92%);
+  pointer-events: auto;
+}
+
+.karts__driver {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-chip);
+  border: 2px solid rgba(255, 250, 240, 0.35);
+  background: rgba(18, 14, 26, 0.62);
+  color: #fffaf0;
+  cursor: pointer;
+  text-align: left;
+  backdrop-filter: blur(3px);
+  transition: transform 0.12s var(--ease), border-color 0.12s;
+}
+
+.karts__driver:hover {
+  transform: translateY(-2px);
+}
+
+.karts__driver--picked {
+  border-color: var(--lemon);
+  box-shadow: 0 0 14px rgba(255, 207, 51, 0.35);
+}
+
+.karts__driver-name {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.karts__driver-class {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+}
+
+.karts__driver-class--light { background: rgba(122, 217, 232, 0.3); }
+.karts__driver-class--medium { background: rgba(255, 207, 51, 0.3); }
+.karts__driver-class--heavy { background: rgba(255, 79, 109, 0.35); }
+
+.karts__driver-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.karts__driver-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.karts__driver-stat i {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  opacity: 0.7;
+  width: 2em;
+}
+
+.karts__driver-stat b {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--teal);
+}
+
+.karts__driver-blurb {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+  .karts__drivers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .karts__driver-blurb {
+    display: none;
+  }
 }
 
 .karts__go {

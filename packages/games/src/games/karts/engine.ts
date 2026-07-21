@@ -70,10 +70,11 @@ const MAX_TICK_MS = 350; // ignore longer gaps (server hiccup) rather than warp
 const CRUISE_FACTOR = 0.55;
 /** The grid always fields this many karts — the house fills empty seats. */
 const GRID_SIZE = 8;
-/** Rubber band: bot top speed swings this much per lap of gap to the humans. */
-const RUBBER_BAND_PER_LAP = 0.09;
-const RUBBER_BAND_MIN = 0.9;
-const RUBBER_BAND_MAX = 1.1;
+/** Rubber band: bot top speed swings this much per lap of gap to the humans.
+ * Strong on purpose — the pack stays glued to the front human, MK64-style. */
+const RUBBER_BAND_PER_LAP = 0.24;
+const RUBBER_BAND_MIN = 0.86;
+const RUBBER_BAND_MAX = 1.12;
 
 export { COUNTDOWN_MS, FALL_MS, FINISH_GRACE_MS, GRID_SIZE, ITEM_BOX_RESPAWN_MS, RACE_TIMEOUT_MS };
 

@@ -1,6 +1,7 @@
+import { DRIVERS } from '@parlour/games/karts/drivers.js';
 import type { KartView, View } from '@parlour/games/karts/engine.js';
-import type { KartBody, KartInput } from '@parlour/games/karts/physics.js';
-import { stepKart } from '@parlour/games/karts/physics.js';
+import type { DriverStats, KartBody, KartInput } from '@parlour/games/karts/physics.js';
+import { NEUTRAL_STATS, stepKart } from '@parlour/games/karts/physics.js';
 import type { Track } from '@parlour/games/karts/track.js';
 import { nearestSampleIndex, wrapAngle } from '@parlour/games/karts/track.js';
 
@@ -71,8 +72,9 @@ export class ClientSim {
     if (!mine) return;
 
     const server = bodyFromView(mine, this.track, this.predicted?.driftCharge ?? 0);
-    // No local authority before GO, after the flag, or with no prediction yet.
-    if (view.msToGo > 0 || mine.finished || !this.predicted) {
+    // No local authority before GO, after the flag, mid-fall, or with no
+    // prediction yet — the server owns those beats outright.
+    if (view.msToGo > 0 || mine.finished || mine.fallMs > 0 || !this.predicted) {
       this.predicted = server;
       this.ghost = server;
       return;
@@ -100,11 +102,13 @@ export class ClientSim {
     const view = this.latest;
     if (!view || view.msToGo > 0) return;
     const mine = this.you ? view.karts.find((k) => k.id === this.you) : undefined;
-    if (!mine || mine.finished) return;
+    if (!mine || mine.finished || mine.fallMs > 0) return;
 
+    // Mirror the server's handling model exactly, driver class included.
+    const stats: DriverStats = DRIVERS[mine.driver] ?? NEUTRAL_STATS;
     const dt = Math.min(dtMs, 50);
-    this.predicted = stepKart(this.predicted, input, this.track, dt).body;
-    this.ghost = stepKart(this.ghost, input, this.track, dt).body;
+    this.predicted = stepKart(this.predicted, input, this.track, dt, stats).body;
+    this.ghost = stepKart(this.ghost, input, this.track, dt, stats).body;
     const pull = 1 - Math.exp(-CORRECT_RATE * (dt / 1000));
     this.predicted = {
       ...this.predicted,
@@ -145,7 +149,7 @@ export class ClientSim {
   }
 
   /** Interpolated shell positions from the two snapshots around render time. */
-  shellPoses(now: number): { id: number; kind: 'green' | 'red'; x: number; y: number }[] {
+  shellPoses(now: number): { id: number; kind: 'green' | 'red' | 'blue'; x: number; y: number }[] {
     const rt = now - INTERP_DELAY_MS;
     const { s0, s1 } = this.around(rt);
     if (!s1) return [];
