@@ -81,6 +81,15 @@ e2e/lobby.spec.ts) and a chess spectator scenario.
   render; final parchment scorecard with winner crown on all 3 pages.
   Assert hands rotate (a card seen in A's hand turn 1 appears in B's or
   C's hand turn 2 — direction per age) and pick resubmission works once.
+- **karts** (2): a real race, in real time — the one sanctioned exception
+  to the wall-clock budget (test.setTimeout raised; a race is a race).
+  Player A picks the heavy driver, then a steering bot reads the
+  `window.__kartsDebug` hook (own pose + a centerline waypoint the UI
+  publishes for exactly this) and holds arrow keys through 3 laps against
+  the CPU grid, firing items on a timer. Player B idles on the grid and is
+  swept as DNF when the 25s human-finish grace expires → podium on both
+  pages (B: DNF, A: a real time), then the shell's "takes the chequered
+  flag" result.
 
 ## Robustness
 

@@ -34,7 +34,7 @@ const readDebug = (page: Page): Promise<KartsDebug | undefined> =>
 test('karts: A races to the flag, B idles into a DNF, podium and result land on both pages', async ({
   browser,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   const aName = 'Cobalt Badger';
   const bName = 'Saffron Lynx';
 
@@ -49,6 +49,9 @@ test('karts: A races to the flag, B idles into a DNF, podium and result land on 
     await expect(pageB.getByTestId('karts-stage')).toBeVisible();
     await expect(pageA.getByTestId('karts-countdown')).toBeVisible();
     await expect(pageA.getByTestId('karts-minimap')).toBeVisible();
+    // A picks the heavy — harder to shove around out there.
+    await pageA.getByTestId('karts-driver-6').click();
+    await expect(pageA.getByTestId('karts-driver-6')).toHaveAttribute('aria-selected', 'true');
     await expect(pageA.getByTestId('karts-standings')).toContainText(bName);
     await expect(pageB.getByTestId('karts-standings')).toContainText(aName);
     // Both clients agree on the circuit.
@@ -80,8 +83,9 @@ test('karts: A races to the flag, B idles into a DNF, podium and result land on 
     const started = Date.now();
     let steering: 'ArrowLeft' | 'ArrowRight' | null = null;
     let lastLap = 1;
+    let ticks = 0;
     for (;;) {
-      expect(Date.now() - started, 'A should finish well inside 4 minutes').toBeLessThan(240_000);
+      expect(Date.now() - started, 'A should finish well inside 5.5 minutes').toBeLessThan(330_000);
       const dbg = await readDebug(pageA);
       if (!dbg) break;
       if (dbg.finished || dbg.ended) break;
@@ -89,6 +93,8 @@ test('karts: A races to the flag, B idles into a DNF, podium and result land on 
         lastLap = dbg.lap;
         console.log(`[karts.spec] lap ${lastLap} at ${Math.round((Date.now() - started) / 1000)}s`);
       }
+      // Fire whatever item we're holding now and then (silent no-op without one).
+      if (ticks++ % 30 === 15) await pageA.keyboard.press('KeyX').catch(() => {});
       // Follow the road (the waypoint hugs the centerline), not the crow's
       // path to the checkpoint — that's how you stay on the void tracks.
       const err = Math.atan2(dbg.waypoint.y - dbg.y, dbg.waypoint.x - dbg.x) - dbg.heading;

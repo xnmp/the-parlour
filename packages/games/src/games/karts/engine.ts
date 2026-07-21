@@ -70,10 +70,11 @@ const MAX_TICK_MS = 350; // ignore longer gaps (server hiccup) rather than warp
 const CRUISE_FACTOR = 0.55;
 /** The grid always fields this many karts — the house fills empty seats. */
 const GRID_SIZE = 8;
-/** Rubber band: bot top speed swings this much per lap of gap to the humans.
- * Strong on purpose — the pack stays glued to the front human, MK64-style. */
-const RUBBER_BAND_PER_LAP = 0.24;
-const RUBBER_BAND_MIN = 0.86;
+/** Rubber band, MK64-style and asymmetric: bots behind the best human hustle
+ * a little; bots ahead back off HARD — the leaders wait for you. */
+const RUBBER_BAND_BEHIND_PER_LAP = 0.24;
+const RUBBER_BAND_AHEAD_PER_LAP = 0.55;
+const RUBBER_BAND_MIN = 0.7;
 const RUBBER_BAND_MAX = 1.12;
 
 export { COUNTDOWN_MS, FALL_MS, FINISH_GRACE_MS, GRID_SIZE, ITEM_BOX_RESPAWN_MS, RACE_TIMEOUT_MS };
@@ -125,6 +126,7 @@ export interface State {
   readonly startedAt: number;
   readonly goAt: number;
   readonly clock: number;
+  /** Clock of the first HUMAN finish — starts the DNF grace. */
   readonly firstFinishAt: number | null;
   readonly ended: boolean;
   readonly endedAt: number | null;
@@ -322,7 +324,9 @@ function markFinished(work: Work, idx: number, state: State, dnf: boolean): void
     item: null,
     itemUses: 0,
   };
-  if (work.firstFinishAt === null) work.firstFinishAt = work.now;
+  // MK64 rule: only a HUMAN crossing the line starts the results clock —
+  // the house never sweeps players out of their own race.
+  if (work.firstFinishAt === null && !k.isBot) work.firstFinishAt = work.now;
   work.events.push({ type: 'finish', player: k.id, place, dnf, bot: k.isBot });
 }
 
@@ -375,11 +379,9 @@ function botStats(track: Track, k: KartState, karts: readonly KartState[]): Driv
   const humans = karts.filter((h) => !h.isBot && !h.dnf);
   if (humans.length === 0) return base;
   const bestHuman = Math.max(...humans.map((h) => progressOf(track, h)));
-  const gapLaps = (bestHuman - progressOf(track, k)) / track.totalLength;
-  const band = Math.max(
-    RUBBER_BAND_MIN,
-    Math.min(RUBBER_BAND_MAX, 1 + gapLaps * RUBBER_BAND_PER_LAP),
-  );
+  const gapLaps = (bestHuman - progressOf(track, k)) / track.totalLength; // + = behind the human
+  const rate = gapLaps >= 0 ? RUBBER_BAND_BEHIND_PER_LAP : RUBBER_BAND_AHEAD_PER_LAP;
+  const band = Math.max(RUBBER_BAND_MIN, Math.min(RUBBER_BAND_MAX, 1 + gapLaps * rate));
   return { ...base, top: base.top * band };
 }
 
@@ -802,10 +804,12 @@ function itemHousekeeping(work: Work, state: State): void {
       continue;
     }
     if (!k.isBot || k.finished || k.item === null || work.now < k.itemRevealAt) continue;
-    // Per-bot cadence: first press ~1.2–3.4s after reveal, stocked repeats ~1s.
-    const delay = 1200 + ((k.seat * 911) % 2200);
+    // Per-bot cadence: first press ~2.5–6s after reveal, stocked repeats ~1.6s.
+    // Unhurried on purpose — eight karts' worth of instant triggers is a wall
+    // of spin-outs, not a race.
+    const delay = 2500 + ((k.seat * 911) % 3500);
     const since = Math.max(k.itemRevealAt, k.lastUseAt);
-    const wait = k.lastUseAt >= k.itemRevealAt ? 900 : delay;
+    const wait = k.lastUseAt >= k.itemRevealAt ? 1600 : delay;
     if (work.now - since >= wait) applyItemUse(work, state, i);
   }
 }

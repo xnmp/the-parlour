@@ -1,6 +1,6 @@
 # The Parlour
 
-*Eleven tables, open all night.*
+*Twelve tables, open all night.*
 
 A browser games club: pick a name at the door, set a table (public, or
 private behind a door code), and play — with real people, in real time.
@@ -10,7 +10,7 @@ private behind a door code), and play — with real people, in real time.
 | ♟ **Chess** — play or pull up a bench and watch | ♛ **4-Player Chess** — FFA on the cross-board | ⇄ **Transfer Chess** — bughouse, two boards, pockets |
 | 🕵 **Codenames** — 25 words, one assassin | ✏️ **Drawasaurus** — draw & guess (real drawasaurus.org scoring) | ☎ **Gartic Phone** — telephone, but drawings |
 | 🌙 **Werewolf** — night falls, someone lies | 🃏 **Secret Hitler** — full official rules | 🧱 **Tetris Royale** — garbage battle, last stack standing |
-| 🎆 **Hanabi** — you see every hand but your own | 🏛 **7 Wonders** — full base-game card draft | |
+| 🎆 **Hanabi** — you see every hand but your own | 🏛 **7 Wonders** — full base-game card draft | 🏎 **Parlour Karts** — WebGL mode-7 racing, full 8-kart grid |
 
 ## Run it
 
@@ -25,8 +25,8 @@ Dev mode (hot reload): `bun run dev` — server on :8090, Vite on :5173.
 
 ```bash
 bun run typecheck      # strict TS across all packages
-bun run test           # ~660 unit tests (engines, server, web logic)
-bunx playwright test   # 12 e2e specs — every game played to a real
+bun run test           # ~820 unit tests (engines, server, web logic)
+bunx playwright test   # 13 e2e specs — every game played to a real
                        # outcome by multiple browser contexts
 ```
 
@@ -35,7 +35,7 @@ bunx playwright test   # 12 e2e specs — every game played to a real
 ```
 packages/
   shared/   engine + wire contracts, seeded RNG      (the seams)
-  games/    11 pure game engines + their unit tests  (the rules)
+  games/    12 pure game engines + their unit tests  (the rules)
   server/   ws hub: sessions, lobbies, match host    (the referee)
   web/      React shell + one UI per game            (the table)
 e2e/        multiplayer Playwright specs             (the proof)
