@@ -22,7 +22,8 @@ export type GameId =
   | 'secret-hitler'
   | 'tetris'
   | 'hanabi'
-  | 'seven-wonders';
+  | 'seven-wonders'
+  | 'karts';
 
 export interface GamePlayer {
   id: PlayerId;
