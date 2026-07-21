@@ -24,23 +24,24 @@ function greenAt(idx: number, dir: number): Shell {
 }
 
 describe('item roulette', () => {
-  it('rubber-bands: the leader never rolls star or lightning; last place never rolls banana', () => {
+  it('rubber-bands: no comeback items up front, no leader junk at the back', () => {
     const rng = createRng(7);
+    const comeback = ['star', 'lightning', 'blue', 'goldenMushroom', 'mushroom3'];
+    const leaderJunk = ['banana', 'fakeBox', 'green'];
     for (let i = 0; i < 600; i++) {
       const leader = rollItem(rng, 1, 8);
-      expect(leader).not.toBe('star');
-      expect(leader).not.toBe('lightning');
+      expect(comeback).not.toContain(leader);
       const tail = rollItem(rng, 8, 8);
-      expect(tail).not.toBe('banana');
+      expect(leaderJunk).not.toContain(tail);
     }
   });
 
-  it('the back of the pack sees comeback items', () => {
+  it('the back of the pack sees the whole comeback arsenal', () => {
     const rng = createRng(11);
-    const rolls = Array.from({ length: 400 }, () => rollItem(rng, 8, 8));
-    expect(rolls).toContain('star');
-    expect(rolls).toContain('lightning');
-    expect(rolls.filter((r) => r === 'mushroom').length).toBeGreaterThan(50);
+    const rolls = Array.from({ length: 800 }, () => rollItem(rng, 8, 8));
+    for (const kind of ['star', 'lightning', 'blue', 'goldenMushroom', 'mushroom3', 'boo']) {
+      expect(rolls).toContain(kind);
+    }
   });
 
   it('is deterministic for a given seed', () => {
@@ -86,6 +87,30 @@ describe('shells', () => {
     expect(alive).toBe(false); // ttl or bounce cap got it
     expect(bounces).toBeLessThanOrEqual(GREEN_MAX_BOUNCES);
     expect(bounces).toBeGreaterThan(0);
+  });
+
+  it('a blue shell shrugs off walls and crosses half the course to its prey', () => {
+    const startIdx = 10;
+    const targetIdx = Math.floor(track.samples.length / 2);
+    const s = track.samples[startIdx]!;
+    const t = track.samples[targetIdx]!;
+    // Fire it straight at the wall — a spiny shell must not die there.
+    let shell: Shell = {
+      ...greenAt(startIdx, Math.atan2(s.dx, -s.dy)),
+      kind: 'blue',
+      ttlMs: 20_000,
+      targetId: 'leader',
+    };
+    const target = { x: t.x, y: t.y };
+    let minDist = Infinity;
+    for (let i = 0; i < 2000; i++) {
+      const r = stepShell(shell, track, target, 25);
+      if (!r.alive) throw new Error('blue shell died en route');
+      shell = r.shell;
+      minDist = Math.min(minDist, Math.hypot(shell.x - target.x, shell.y - target.y));
+      if (minDist < 10) break;
+    }
+    expect(minDist).toBeLessThan(10);
   });
 
   it('a red shell closes in on its target along the track', () => {

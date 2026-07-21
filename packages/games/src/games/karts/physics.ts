@@ -42,7 +42,18 @@ export interface StepResult {
   readonly bonked: boolean;
   readonly padBoosted: boolean;
   readonly driftBoostTier: 0 | 1 | 2;
+  /** Void tracks only: the kart left the ribbon and is now falling. */
+  readonly fell: boolean;
 }
+
+/** Driver-class multipliers over the base handling model. */
+export interface DriverStats {
+  readonly accel: number;
+  readonly top: number;
+  readonly turn: number;
+}
+
+export const NEUTRAL_STATS: DriverStats = { accel: 1, top: 1, turn: 1 };
 
 // ── Tuning ─────────────────────────────────────────────────────────────────
 export const MAX_SPEED = 340; // units/s on asphalt
@@ -89,7 +100,13 @@ const approach = (value: number, target: number, rate: number, dt: number): numb
   value + (target - value) * (1 - Math.exp(-rate * dt));
 
 /** Advance one kart by `dtMs` (call with substeps ≤ ~35ms). */
-export function stepKart(body: KartBody, input: KartInput, track: Track, dtMs: number): StepResult {
+export function stepKart(
+  body: KartBody,
+  input: KartInput,
+  track: Track,
+  dtMs: number,
+  stats: DriverStats = NEUTRAL_STATS,
+): StepResult {
   const dt = dtMs / 1000;
   let { heading, speed, driftDir, driftCharge, boostMs, spinMs, starMs, shrinkMs } = body;
   let bonked = false;
@@ -122,7 +139,7 @@ export function stepKart(body: KartBody, input: KartInput, track: Track, dtMs: n
   }
 
   // ── Steering ─────────────────────────────────────────────────────────────
-  const grip = Math.min(1, Math.abs(speed) / 150) * track.steerGrip;
+  const grip = Math.min(1, Math.abs(speed) / 150) * track.steerGrip * stats.turn;
   if (driftDir !== 0) {
     heading += driftDir * (DRIFT_TURN + Math.max(0, steer * driftDir) * DRIFT_STEER_MOD) * grip * dt;
   } else if (steer !== 0 && speed !== 0) {
@@ -133,11 +150,11 @@ export function stepKart(body: KartBody, input: KartInput, track: Track, dtMs: n
   // ── Longitudinal ─────────────────────────────────────────────────────────
   const factor = speedFactor(body);
   const surface = body.offroad && body.boostMs <= 0 && body.starMs <= 0 ? track.offroadFactor : 1;
-  const top = MAX_SPEED * factor * surface;
+  const top = MAX_SPEED * stats.top * factor * surface;
   if (boostMs > 0) {
-    speed = approach(speed, top, ACCEL_RATE * 2.2, dt);
+    speed = approach(speed, top, ACCEL_RATE * stats.accel * 2.2, dt);
   } else if (throttle && !brake) {
-    speed = approach(speed, top, ACCEL_RATE, dt);
+    speed = approach(speed, top, ACCEL_RATE * stats.accel, dt);
   } else if (brake) {
     speed = approach(speed, -REVERSE_SPEED * surface, BRAKE_RATE, dt);
   } else {
@@ -150,24 +167,29 @@ export function stepKart(body: KartBody, input: KartInput, track: Track, dtMs: n
   let x = body.x + Math.cos(moveDir) * speed * dt;
   let y = body.y + Math.sin(moveDir) * speed * dt;
 
-  // ── Track surface / wall ─────────────────────────────────────────────────
+  // ── Track surface / wall (or, on void tracks, the drop) ─────────────────
+  let fell = false;
   let trackIdx = nearestSampleIndex(track, x, y, body.trackIdx);
   const sample = track.samples[trackIdx]!;
   const off = lateralOffset(track, trackIdx, x, y);
   const wallAt = sample.halfWidth + track.offroadWidth;
   const offroad = Math.abs(off) > sample.halfWidth;
   if (Math.abs(off) > wallAt) {
-    // Clamp back to the wall along the lateral normal and scrub speed.
-    const clampedOff = Math.sign(off) * wallAt;
-    x += -sample.dy * (clampedOff - off);
-    y += sample.dx * (clampedOff - off);
-    if (Math.abs(speed) > BONK_MIN_SPEED) {
-      bonked = true;
-      speed *= WALL_BOUNCE_KEEP;
+    if (track.theme.void) {
+      fell = true; // no rail out there — Lakitu's problem now
     } else {
-      speed *= 0.92;
+      // Clamp back to the wall along the lateral normal and scrub speed.
+      const clampedOff = Math.sign(off) * wallAt;
+      x += -sample.dy * (clampedOff - off);
+      y += sample.dx * (clampedOff - off);
+      if (Math.abs(speed) > BONK_MIN_SPEED) {
+        bonked = true;
+        speed *= WALL_BOUNCE_KEEP;
+      } else {
+        speed *= 0.92;
+      }
+      trackIdx = nearestSampleIndex(track, x, y, trackIdx);
     }
-    trackIdx = nearestSampleIndex(track, x, y, trackIdx);
   }
 
   // ── Boost pads ───────────────────────────────────────────────────────────
@@ -206,6 +228,7 @@ export function stepKart(body: KartBody, input: KartInput, track: Track, dtMs: n
     bonked,
     padBoosted,
     driftBoostTier,
+    fell,
   };
 }
 

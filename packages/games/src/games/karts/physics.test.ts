@@ -127,6 +127,36 @@ describe('kart physics', () => {
     expect(after.spinMs).toBe(500);
   });
 
+  it('driver classes matter: lights launch harder, heavies run faster flat-out', () => {
+    const light = { accel: 1.16, top: 0.965, turn: 1.1 };
+    const heavy = { accel: 0.85, top: 1.06, turn: 0.9 };
+    const launch = (stats: typeof light, steps: number): number => {
+      let b = onTrack(20);
+      for (let i = 0; i < steps; i++) {
+        const s = track.samples[b.trackIdx]!;
+        b = stepKart({ ...b, heading: Math.atan2(s.dy, s.dx) }, THROTTLE, track, 25, stats).body;
+      }
+      return b.speed;
+    };
+    expect(launch(light, 20)).toBeGreaterThan(launch(heavy, 20)); // off the line
+    expect(launch(heavy, 500)).toBeGreaterThan(launch(light, 500)); // terminal
+  });
+
+  it('void tracks report a fall instead of a wall bonk', () => {
+    const ghost = TRACKS.ghost;
+    const s = ghost.samples[80]!;
+    const outward = Math.atan2(s.dx, -s.dy);
+    let b = { ...bodyAt(s.x, s.y, outward, 80), speed: MAX_SPEED };
+    let fell = false;
+    for (let i = 0; i < 200 && !fell; i++) {
+      const r = stepKart(b, THROTTLE, ghost, 25);
+      b = r.body;
+      fell = r.fell;
+      expect(r.bonked).toBe(false);
+    }
+    expect(fell).toBe(true);
+  });
+
   it('boost pads grant a boost when crossed forward', () => {
     const pad = track.boostPads[0]!;
     const heading = Math.atan2(pad.dy, pad.dx);
