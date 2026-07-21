@@ -101,6 +101,14 @@ const glyphs: Record<GameId, ReactElement> = {
       <path d="M24 9v29" />
     </g>
   ),
+  karts: (
+    <g transform="rotate(-2 24 24)">
+      <path d="M14 10v26" />
+      <path d="M14 10h20l-4 5 4 5H14" />
+      <path d="M18 12.5h4v5h-4zM26 12.5h4v5h-4z" fill="var(--paper)" stroke="none" opacity="0.85" />
+      <path d="M10 38c4-3 8 3 12 0s8 3 12 0" transform="rotate(2 24 38)" />
+    </g>
+  ),
 };
 
 interface GameIconProps {

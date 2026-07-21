@@ -35,4 +35,5 @@ export const gameUIs: Record<GameId, GameUIEntry> = {
   tetris: { Component: lazy(() => import('./tetris/Tetris')) },
   hanabi: { Component: lazy(() => import('./hanabi/Hanabi')) },
   'seven-wonders': { Component: lazy(() => import('./seven-wonders/SevenWonders')) },
+  karts: { Component: lazy(() => import('./karts/Karts')) },
 };
